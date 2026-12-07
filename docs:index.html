@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kvol — Kraken Screener</title>
+  <style>
+    :root {
+      --bg-canvas: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-header: #e8edf3;
+      --bg-row-alt: #f9fafb;
+      --bg-row-hover: #dbeafe;
+      --bg-blue-soft: #eff6ff;
+      --bg-green-soft: #ecfdf5;
+      --bg-red-soft: #fef2f2;
+      --bg-amber-soft: #fffbeb;
+      --bg-gold-soft: #fefce8;
+      --border-hair: #d1d5db;
+      --border-input: #9ca3af;
+      --accent-blue: #2563eb;
+      --accent-blue-dk: #1d4ed8;
+      --text-primary: #111827;
+      --text-muted: #374151;
+      --text-label: #4b5563;
+      --text-green: #166534;
+      --text-red: #991b1b;
+      --text-amber: #92400e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-size: 12px;
+    }
+    .app-shell {
+      max-width: 1760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .top-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hair);
+      border-radius: 6px;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand-badge {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent-blue-dk);
+      background: var(--bg-blue-soft);
+      border: 1px solid #93c5fd;
+      border-radius: 4px;
+      padding: 2px 7px;
+    }
+    .meta-text {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .btn-primary {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border: 1px solid var(--accent-blue-dk);
+      border-radius: 5px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--accent-blue-dk); }
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-input);
+      border-radius: 5px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: #e5e7eb; }
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 350px;
+      gap: 10px;
+      align-items: start;
+    }
+    @media (max-width: 1120px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hair);
+      border-radius: 6px;
+      padding: 10px;
+    }
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-hair);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .tab-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .tab-btn {
+      background: var(--bg-header);
+      color: var(--text-muted);
+      border: 1px solid var(--border-hair);
+      border-radius: 5px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--bg-card);
+      color: var(--accent-blue-dk);
+      border-color: var(--accent-blue);
+      box-shadow: inset 0 -2px 0 var(--accent-blue);
+    }
+    .search-input {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-input);
+      border-radius: 5px;
+      padding: 5px 9px;
+      font-size: 11.5px;
+      min-width: 190px;
+    }
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hair);
+      border-radius: 6px;
+      padding: 6px 10px;
+    }
+    .stat-card.highlight {
+      background: var(--bg-blue-soft);
+      border-color: #60a5fa;
+    }
+    .stat-card.positive {
+      background: var(--bg-green-soft);
+      border-color: #4ade80;
+    }
+    .stat-title {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-label);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .stat-val {
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .stat-card.highlight .stat-val { color: var(--accent-blue-dk); }
+    .stat-card.positive .stat-val { color: var(--text-green); }
+    .sub-caption {
+      color: var(--text-muted);
+      font-size: 10.5px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-hair);
+      border-radius: 6px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+    th {
+      background: var(--bg-header);
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 11px;
+      padding: 6px 8px;
+      border-bottom: 2px solid var(--border-hair);
+      border-right: 1px solid var(--border-hair);
+      text-align: right;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    th:first-child { text-align: left; }
+    td {
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--border-hair);
+      text-align: right;
+      white-space: nowrap;
+    }
+    td:first-child {
+      text-align: left;
+      font-weight: 700;
+    }
+    tr:nth-child(even) td { background: var(--bg-row-alt); }
+    tr.rvol-surge td { background: var(--bg-gold-soft); }
+    tr:hover td { background: var(--bg-row-hover); }
+    .pos { color: var(--text-green); font-weight: 600; }
+    .neg { color: var(--text-red); font-weight: 600; }
+    .bold { font-weight: 700; }
+    .hm-section {
+      margin-top: 14px;
+    }
+    .warn-banner {
+      background: var(--bg-amber-soft);
+      border: 1px solid #f59e0b;
+      border-radius: 6px;
+      padding: 7px 10px;
+      margin-bottom: 8px;
+    }
+    .warn-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-amber);
+    }
+    .warn-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .hm-table td {
+      white-space: normal;
+    }
+    .hm-table td:nth-child(1),
+    .hm-table td:nth-child(2),
+    .hm-table td:nth-child(3),
+    .hm-table td:nth-child(4),
+    .hm-table th:nth-child(1),
+    .hm-table th:nth-child(2),
+    .hm-table th:nth-child(3),
+    .hm-table th:nth-child(4) {
+      text-align: center;
+      white-space: nowrap;
+    }
+    .hm-table th:nth-child(5),
+    .hm-table td:nth-child(5) {
+      text-align: left;
+    }
+    .dock-panel {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hair);
+      border-radius: 6px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dock-header {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hair);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-weight: 700;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    fieldset.filter-group {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hair);
+      border-radius: 6px;
+      margin: 0;
+      padding: 8px 10px;
+    }
+    fieldset.filter-group legend {
+      font-weight: 700;
+      font-size: 11.5px;
+      padding: 0 5px;
+      color: var(--text-primary);
+    }
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .filter-row:first-child { margin-top: 0; }
+    label.chk-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    select, input[type="number"] {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-input);
+      border-radius: 5px;
+      padding: 3px 6px;
+      font-size: 11.5px;
+    }
+    input[type="number"] { width: 78px; }
+    .summary-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hair);
+      border-radius: 5px;
+      padding: 7px 8px;
+      font-size: 11px;
+      line-height: 1.45;
+      white-space: pre-line;
+    }
+    .status-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hair);
+      border-radius: 6px;
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .snap-pill {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hair);
+      border-radius: 8px;
+      padding: 2px 10px;
+      font-weight: 700;
+      font-size: 10.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="top-bar">
+      <div class="brand-group">
+        <span class="brand-badge">KVOL</span>
+        <span class="meta-text" id="header-meta">Kraken Scanner • Top 24H Volume, Relative Volume &amp; Custom Scan • True Δ (0–2): 0=100% Sell, 1=50/50, 2=100% Buy</span>
+      </div>
+      <button class="btn-primary" id="btn-reload">Reload Snapshot</button>
+    </div>
+
+    <div class="main-grid">
+      <div class="panel">
+        <div class="tabs-bar">
+          <div class="tab-buttons">
+            <button class="tab-btn active" data-tab="top24">Top 24H Volume</button>
+            <button class="tab-btn" data-tab="relvol">Relative Volume</button>
+            <button class="tab-btn" data-tab="custom">Custom Scan (<span id="custom-pass-count">0</span>)</button>
+          </div>
+          <input type="search" class="search-input" id="search-input" placeholder="Search pair (e.g. BTC, ETH)..." />
+        </div>
+
+        <div class="stat-strip">
+          <div class="stat-card">
+            <div class="stat-title">Pairs</div>
+            <div class="stat-val" id="stat-count">0</div>
+          </div>
+          <div class="stat-card highlight">
+            <div class="stat-title">Tightest 15m Avg</div>
+            <div class="stat-val" id="stat-tight">0.000%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-title">Median 15m Avg</div>
+            <div class="stat-val" id="stat-med">0.000%</div>
+          </div>
+          <div class="stat-card positive">
+            <div class="stat-title">RVol &gt; 500%</div>
+            <div class="stat-val" id="stat-rvol">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-title">Total 24H Vol</div>
+            <div class="stat-val" id="stat-vol24">$0.00</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-title">Avg 15m True Δ</div>
+            <div class="stat-val" id="stat-delta">—</div>
+          </div>
+        </div>
+
+        <div class="sub-caption" id="sub-caption">
+          Avg 15m Spread % &amp; Avg 15m True Δ = cached 15m bucket means • Click any header to sort
+        </div>
+
+        <div class="table-wrap">
+          <table id="screener-table">
+            <thead>
+              <tr>
+                <th data-col="pair">Pair</th>
+                <th data-col="avg_15m_spread_pct">Avg 15m Spread %</th>
+                <th data-col="avg_15m_atr_pct">Avg 15m ATR %</th>
+                <th data-col="rel_vol_pct">Rel Vol %</th>
+                <th data-col="vol_24h_usd">24H Vol ($)</th>
+                <th data-col="delta_24h_pct">24H Δ%</th>
+                <th data-col="delta_48h_pct">48H Δ%</th>
+                <th data-col="delta_72h_pct">72H Δ%</th>
+                <th data-col="true_delta">True Δ (0–2)</th>
+                <th data-col="avg_15m_true_delta">Avg 15m True Δ</th>
+                <th data-col="avg_trade_usd">Avg Trade ($)</th>
+                <th data-col="vwap_dist_pct">VWAP Dist %</th>
+              </tr>
+            </thead>
+            <tbody id="screener-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="hm-section">
+          <div class="warn-banner">
+            <div class="warn-title">Honorable Mentions — Near-Miss Assets (1–2 Filter Failures)</div>
+            <div class="warn-sub">Assets evaluated against active Custom Scan filters that missed 1 or 2 conditions.</div>
+          </div>
+          <div class="table-wrap">
+            <table class="hm-table" id="hm-table">
+              <thead>
+                <tr>
+                  <th data-hm-col="pair">Ticker</th>
+                  <th data-hm-col="weekly_sma_delta_pct">Weekly SMA Δ%</th>
+                  <th data-hm-col="avg_15m_atr_pct">Avg 15m ATR %</th>
+                  <th data-hm-col="true_delta">True Δ (0–2)</th>
+                  <th data-hm-col="failures">Filter Violations</th>
+                </tr>
+              </thead>
+              <tbody id="hm-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <aside class="dock-panel">
+        <div class="dock-header">
+          <span>Custom Scan Filters</span>
+          <button class="btn-secondary" id="btn-reset-filters">Reset</button>
+        </div>
+
+        <fieldset class="filter-group">
+          <legend>Tradability Gate</legend>
+          <div class="filter-row">
+            <label class="chk-label"><input type="checkbox" id="chk-liq" /> Min Tradability</label>
+            <input type="number" id="val-liq" step="0.05" min="0" max="1" value="0.50" />
+          </div>
+        </fieldset>
+
+        <fieldset class="filter-group">
+          <legend>Trend Filters (Moving Averages)</legend>
+          <div class="filter-row">
+            <label class="chk-label"><input type="checkbox" id="chk-ma1" checked /> Price &gt; MA 1</label>
+            <input type="number" id="per-ma1" min="2" max="500" value="200" />
+            <select id="type-ma1"><option value="SMA">SMA</option><option value="EMA">EMA</option></select>
+            <select id="tf-ma1"><option value="1hr" selected>1hr</option><option value="15min">15min</option><option value="5min">5min</option><option value="4hr">4hr</option><option value="Daily">Daily</option></select>
+          </div>
+          <div class="filter-row">
+            <label class="chk-label"><input type="checkbox" id="chk-ma2" checked /> Price &gt; MA 2</label>
+            <input type="number" id="per-ma2" min="2" max="500" value="200" />
+            <select id="type-ma2"><option value="SMA">SMA</option><option value="EMA">EMA</option></select>
+            <select id="tf-ma2"><option value="15min" selected>15min</option><option value="1hr">1hr</option><option value="5min">5min</option><option value="4hr">4hr</option><option value="Daily">Daily</option></select>
+          </div>
+        </fieldset>
+
+        <fieldset class="filter-group">
+          <legend>Exhaustion Filter (RSI)</legend>
+          <div class="filter-row">
+            <label class="chk-label"><input type="checkbox" id="chk-rsi" checked /> RSI</label>
+            <select id="tf-rsi"><option value="1min" selected>1min</option><option value="15min">15min</option><option value="1hr">1hr</option></select>
+            <input type="number" id="per-rsi" min="2" max="50" value="14" title="Period" />
+            <select id="op-rsi"><option value="<" selected>&lt;</option><option value="&gt;">&gt;</option></select>
+            <input type="number" id="val-rsi" step="1" min="1" max="99" value="41" />
+          </div>
+        </fieldset>
+
+        <fieldset class="filter-group">
+          <legend>ATR % &amp; Session VWAP</legend>
+          <div class="filter-row">
+            <label class="chk-label"><input type="checkbox" id="chk-atr" /> Min ATR %</label>
+            <select id="tf-atr"><option value="5min" selected>5min</option><option value="15min">15min</option><option value="1hr">1hr</option></select>
+            <input type="number" id="val-atr" step="0.1" min="0" max="100" value="0.5" />
+          </div>
+          <div class="filter-row">
+            <label class="chk-label"><input type="checkbox" id="chk-vwap" /> Price vs VWAP</label>
+            <select id="op-vwap"><option value="&gt;" selected>&gt;</option><option value="&lt;">&lt;</option></select>
+          </div>
+        </fieldset>
+
+        <fieldset class="filter-group">
+          <legend>Liquidity Constraints</legend>
+          <div class="filter-row">
+            <label class="chk-label"><input type="checkbox" id="chk-vol24" checked /> 24H Vol (M$)</label>
+            <input type="number" id="val-vol24" step="0.5" min="0" max="500" value="2.5" />
+          </div>
+          <div class="filter-row">
+            <label class="chk-label"><input type="checkbox" id="chk-vol8" checked /> 8H Vol (M$)</label>
+            <input type="number" id="val-vol8" step="0.25" min="0" max="200" value="0.5" />
+          </div>
+        </fieldset>
+
+        <button class="btn-primary" id="btn-apply">Apply Filters</button>
+        <div class="summary-box" id="filter-summary">Filter Status: Ready</div>
+      </aside>
+    </div>
+
+    <div class="status-bar">
+      <span id="status-text">Loading data.json...</span>
+      <span class="snap-pill" id="snap-badge">snapshots 0</span>
+    </div>
+  </div>
+
+  <script>
+    let allRows = [];
+    let activeTab = "top24";
+    let sortCol = "avg_15m_spread_pct";
+    let sortAsc = true;
+    let hmSortCol = "failures";
+    let hmSortAsc = true;
+
+    function fmtUsd(v) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
+      const n = Number(v);
+      const abs = Math.abs(n);
+      const sign = n < 0 ? "-" : "";
+      if (abs >= 1e9) return `${sign}$${(abs / 1e9).toFixed(2)}B`;
+      if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(2)}M`;
+      if (abs >= 1e3) return `${sign}$${(abs / 1e3).toFixed(1)}K`;
+      return `${sign}$${abs.toFixed(2)}`;
+    }
+
+    function fmtPct(v, decimals = 2, signed = false) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
+      const n = Number(v);
+      const prefix = signed && n > 0 ? "+" : "";
+      return `${prefix}${n.toFixed(decimals)}%`;
+    }
+
+    function fmtNum(v, decimals = 2) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
+      return Number(v).toFixed(decimals);
+    }
+
+    function calcMA(closes, period, maType) {
+      if (!Array.isArray(closes) || closes.length < period) return null;
+      if (maType === "EMA") {
+        const k = 2.0 / (period + 1);
+        let ema = closes.slice(0, period).reduce((a, b) => a + b, 0) / period;
+        for (let i = period; i < closes.length; i++) {
+          ema = closes[i] * k + ema * (1 - k);
+        }
+        return ema;
+      }
+      const slice = closes.slice(-period);
+      return slice.reduce((a, b) => a + b, 0) / period;
+    }
+
+    function calcRSI(closes, period) {
+      if (!Array.isArray(closes) || closes.length < period + 1) return null;
+      let gains = 0, losses = 0;
+      for (let i = 1; i <= period; i++) {
+        const d = closes[i] - closes[i - 1];
+        if (d > 0) gains += d;
+        else losses += -d;
+      }
+      let avgG = gains / period;
+      let avgL = losses / period;
+      for (let i = period + 1; i < closes.length; i++) {
+        const d = closes[i] - closes[i - 1];
+        avgG = (avgG * (period - 1) + Math.max(d, 0)) / period;
+        avgL = (avgL * (period - 1) + Math.max(-d, 0)) / period;
+      }
+      if (avgL === 0) return avgG > 0 ? 100.0 : 50.0;
+      const rs = avgG / avgL;
+      return 100.0 - (100.0 / (1.0 + rs));
+    }
+
+    function getScanConfig() {
+      return {
+        useLiq: document.getElementById("chk-liq").checked,
+        minLiq: parseFloat(document.getElementById("val-liq").value) || 0,
+        useMa1: document.getElementById("chk-ma1").checked,
+        perMa1: parseInt(document.getElementById("per-ma1").value, 10) || 200,
+        typeMa1: document.getElementById("type-ma1").value,
+        tfMa1: document.getElementById("tf-ma1").value,
+        useMa2: document.getElementById("chk-ma2").checked,
+        perMa2: parseInt(document.getElementById("per-ma2").value, 10) || 200,
+        typeMa2: document.getElementById("type-ma2").value,
+        tfMa2: document.getElementById("tf-ma2").value,
+        useRsi: document.getElementById("chk-rsi").checked,
+        tfRsi: document.getElementById("tf-rsi").value,
+        perRsi: parseInt(document.getElementById("per-rsi").value, 10) || 14,
+        opRsi: document.getElementById("op-rsi").value,
+        valRsi: parseFloat(document.getElementById("val-rsi").value) || 41,
+        useAtr: document.getElementById("chk-atr").checked,
+        tfAtr: document.getElementById("tf-atr").value,
+        valAtr: parseFloat(document.getElementById("val-atr").value) || 0,
+        useVwap: document.getElementById("chk-vwap").checked,
+        opVwap: document.getElementById("op-vwap").value,
+        useVol24: document.getElementById("chk-vol24").checked,
+        minVol24: (parseFloat(document.getElementById("val-vol24").value) || 0) * 1e6,
+        useVol8: document.getElementById("chk-vol8").checked,
+        minVol8: (parseFloat(document.getElementById("val-vol8").value) || 0) * 1e6,
+      };
+    }
+
+    function evaluateRowCustom(r, cfg) {
+      const failures = [];
+      if (cfg.useLiq) {
+        const sc = Number(r.combined_tradability ?? 0);
+        if (sc < cfg.minLiq) failures.push(`Tradability ${sc.toFixed(2)} < ${cfg.minLiq.toFixed(2)}`);
+      }
+      if (cfg.useVol24) {
+        const v24 = Number(r.vol_24h_usd ?? 0);
+        if (v24 < cfg.minVol24) failures.push(`24H Vol $${(v24 / 1e6).toFixed(2)}M < $${(cfg.minVol24 / 1e6).toFixed(2)}M`);
+      }
+      if (cfg.useVol8) {
+        const v8 = Number(r.vol_8h_usd ?? 0);
+        if (v8 < cfg.minVol8) failures.push(`8H Vol $${(v8 / 1e6).toFixed(2)}M < $${(cfg.minVol8 / 1e6).toFixed(2)}M`);
+      }
+      const closesMap = r.closes || {};
+      if (cfg.useMa1) {
+        const c1 = closesMap[cfg.tfMa1] || [];
+        const ma1 = calcMA(c1, cfg.perMa1, cfg.typeMa1);
+        const px1 = c1.length ? c1[c1.length - 1] : null;
+        if (ma1 === null || px1 === null) {
+          failures.push(`${cfg.typeMa1}1(${cfg.perMa1}@${cfg.tfMa1}): insufficient data`);
+        } else if (!(px1 > ma1)) {
+          failures.push(`${cfg.typeMa1}1: ${px1} <= ${ma1.toFixed(4)} (${cfg.tfMa1})`);
+        }
+      }
+      if (cfg.useMa2) {
+        const c2 = closesMap[cfg.tfMa2] || [];
+        const ma2 = calcMA(c2, cfg.perMa2, cfg.typeMa2);
+        const px2 = c2.length ? c2[c2.length - 1] : null;
+        if (ma2 === null || px2 === null) {
+          failures.push(`${cfg.typeMa2}2(${cfg.perMa2}@${cfg.tfMa2}): insufficient data`);
+        } else if (!(px2 > ma2)) {
+          failures.push(`${cfg.typeMa2}2: ${px2} <= ${ma2.toFixed(4)} (${cfg.tfMa2})`);
+        }
+      }
+      if (cfg.useRsi) {
+        const cr = closesMap[cfg.tfRsi] || [];
+        const rsiVal = calcRSI(cr, cfg.perRsi);
+        if (rsiVal === null) {
+          failures.push(`RSI(${cfg.perRsi}@${cfg.tfRsi}): insufficient data`);
+        } else if (cfg.opRsi === "<" && !(rsiVal < cfg.valRsi)) {
+          failures.push(`RSI(${cfg.tfRsi}) ${rsiVal.toFixed(1)} >= ${cfg.valRsi}`);
+        } else if (cfg.opRsi === ">" && !(rsiVal > cfg.valRsi)) {
+          failures.push(`RSI(${cfg.tfRsi}) ${rsiVal.toFixed(1)} <= ${cfg.valRsi}`);
+        }
+      }
+      if (cfg.useAtr) {
+        const atrMap = r.atr_pct_by_tf || {};
+        const aVal = atrMap[cfg.tfAtr] ?? r.avg_15m_atr_pct;
+        if (aVal === null || aVal === undefined) {
+          failures.push(`ATR(${cfg.tfAtr}): no data`);
+        } else if (Number(aVal) < cfg.valAtr) {
+          failures.push(`ATR(${cfg.tfAtr}) ${Number(aVal).toFixed(3)}% < ${cfg.valAtr}%`);
+        }
+      }
+      if (cfg.useVwap) {
+        const px = r.price_1m;
+        const vw = r.session_vwap;
+        if (px === null || px === undefined || vw === null || vw === undefined) {
+          failures.push("VWAP: no data");
+        } else if (cfg.opVwap === ">" && !(Number(px) > Number(vw))) {
+          failures.push(`Price ${px} <= VWAP ${Number(vw).toFixed(4)}`);
+        } else if (cfg.opVwap === "<" && !(Number(px) < Number(vw))) {
+          failures.push(`Price ${px} >= VWAP ${Number(vw).toFixed(4)}`);
+        }
+      }
+      return { passed: failures.length === 0, failures };
+    }
+
+    function updateSummaryText(cfg) {
+      const lines = [];
+      if (cfg.useLiq) lines.push(`• Tradability >= ${cfg.minLiq.toFixed(2)}`);
+      if (cfg.useMa1) lines.push(`• Price > ${cfg.perMa1}-${cfg.typeMa1} (${cfg.tfMa1})`);
+      if (cfg.useMa2) lines.push(`• Price > ${cfg.perMa2}-${cfg.typeMa2} (${cfg.tfMa2})`);
+      if (cfg.useRsi) lines.push(`• RSI(${cfg.perRsi}@${cfg.tfRsi}) ${cfg.opRsi} ${cfg.valRsi}`);
+      if (cfg.useAtr) lines.push(`• ATR(${cfg.tfAtr}) >= ${cfg.valAtr}%`);
+      if (cfg.useVwap) lines.push(`• Price ${cfg.opVwap} Session VWAP`);
+      if (cfg.useVol24) lines.push(`• 24H Vol >= $${(cfg.minVol24 / 1e6).toFixed(1)}M`);
+      if (cfg.useVol8) lines.push(`• 8H Vol >= $${(cfg.minVol8 / 1e6).toFixed(1)}M`);
+      document.getElementById("filter-summary").textContent =
+        lines.length ? lines.join("\n") : "No custom filters enabled.";
+    }
+
+    function getRowsForActiveTab() {
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const cfg = getScanConfig();
+      updateSummaryText(cfg);
+
+      const evaluated = allRows.map(r => {
+        const res = evaluateRowCustom(r, cfg);
+        return { ...r, _passed: res.passed, _failures: res.failures };
+      });
+
+      const passCount = evaluated.filter(r => r._passed).length;
+      document.getElementById("custom-pass-count").textContent = String(passCount);
+
+      let list = evaluated.filter(r => !q || String(r.pair || "").toLowerCase().includes(q));
+      if (activeTab === "top24") {
+        list = [...list].sort((a, b) => (Number(b.vol_24h_usd) || 0) - (Number(a.vol_24h_usd) || 0)).slice(0, 20);
+      } else if (activeTab === "relvol") {
+        list = [...list].sort((a, b) => (Number(b.rel_vol_pct) || 0) - (Number(a.rel_vol_pct) || 0)).slice(0, 20);
+      } else if (activeTab === "custom") {
+        list = list.filter(r => r._passed).slice(0, 20);
+      }
+
+      list.sort((a, b) => {
+        if (sortCol === "pair") {
+          return sortAsc
+            ? String(a.pair || "").localeCompare(String(b.pair || ""))
+            : String(b.pair || "").localeCompare(String(a.pair || ""));
+        }
+        const av = a[sortCol];
+        const bv = b[sortCol];
+        const na = av === null || av === undefined ? (sortAsc ? Infinity : -Infinity) : Number(av);
+        const nb = bv === null || bv === undefined ? (sortAsc ? Infinity : -Infinity) : Number(bv);
+        return sortAsc ? na - nb : nb - na;
+      });
+
+      const mentions = evaluated
+        .filter(r => !r._passed && r._failures.length >= 1 && r._failures.length <= 2)
+        .filter(r => !q || String(r.pair || "").toLowerCase().includes(q))
+        .slice(0, 20);
+
+      mentions.sort((a, b) => {
+        if (hmSortCol === "pair") {
+          return hmSortAsc
+            ? String(a.pair || "").localeCompare(String(b.pair || ""))
+            : String(b.pair || "").localeCompare(String(a.pair || ""));
+        }
+        if (hmSortCol === "failures") {
+          return hmSortAsc
+            ? a._failures.length - b._failures.length
+            : b._failures.length - a._failures.length;
+        }
+        const av = a[hmSortCol];
+        const bv = b[hmSortCol];
+        const na = av === null || av === undefined ? (hmSortAsc ? Infinity : -Infinity) : Number(av);
+        const nb = bv === null || bv === undefined ? (hmSortAsc ? Infinity : -Infinity) : Number(bv);
+        return hmSortAsc ? na - nb : nb - na;
+      });
+
+      return { list, mentions };
+    }
+
+    function renderStats(rows) {
+      const spreads = rows.map(r => Number(r.avg_15m_spread_pct)).filter(n => !Number.isNaN(n));
+      const rvols = rows.map(r => Number(r.rel_vol_pct)).filter(n => !Number.isNaN(n));
+      const vols = rows.map(r => Number(r.vol_24h_usd)).filter(n => !Number.isNaN(n));
+      const deltas = rows.map(r => r.avg_15m_true_delta).filter(v => v !== null && v !== undefined && !Number.isNaN(Number(v))).map(Number);
+
+      document.getElementById("stat-count").textContent = String(rows.length);
+      if (spreads.length) {
+        const sortedSp = [...spreads].sort((a, b) => a - b);
+        const mid = Math.floor(sortedSp.length / 2);
+        const med = sortedSp.length % 2 ? sortedSp[mid] : (sortedSp[mid - 1] + sortedSp[mid]) / 2;
+        document.getElementById("stat-tight").textContent = `${Math.min(...spreads).toFixed(3)}%`;
+        document.getElementById("stat-med").textContent = `${med.toFixed(3)}%`;
+      } else {
+        document.getElementById("stat-tight").textContent = "0.000%";
+        document.getElementById("stat-med").textContent = "0.000%";
+      }
+      document.getElementById("stat-rvol").textContent = String(rvols.filter(v => v > 500).length);
+      document.getElementById("stat-vol24").textContent = fmtUsd(vols.reduce((a, b) => a + b, 0));
+      if (deltas.length) {
+        const avgD = deltas.reduce((a, b) => a + b, 0) / deltas.length;
+        const buyPct = Math.round((avgD / 2.0) * 100);
+        document.getElementById("stat-delta").textContent = `${avgD.toFixed(2)} (${buyPct}%B)`;
+      } else {
+        document.getElementById("stat-delta").textContent = "—";
+      }
+    }
+
+    function renderAll() {
+      const { list, mentions } = getRowsForActiveTab();
+      renderStats(list);
+
+      const tbody = document.getElementById("screener-tbody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; padding:14px;">No matching pairs for this view/filter.</td></tr>`;
+      } else {
+        tbody.innerHTML = list.map(r => {
+          const surge = Number(r.rel_vol_pct) > 500;
+          const d24 = Number(r.delta_24h_pct ?? 0);
+          const d48 = Number(r.delta_48h_pct ?? 0);
+          const d72 = Number(r.delta_72h_pct ?? 0);
+          const td = r.true_delta !== null && r.true_delta !== undefined ? Number(r.true_delta) : null;
+          const avgTd = r.avg_15m_true_delta !== null && r.avg_15m_true_delta !== undefined ? Number(r.avg_15m_true_delta) : null;
+          const vw = Number(r.vwap_dist_pct ?? 0);
+
+          return `
+            <tr class="${surge ? "rvol-surge" : ""}">
+              <td>${r.pair}${surge ? " ⚡" : ""}</td>
+              <td>${fmtPct(r.avg_15m_spread_pct, 3, false)}</td>
+              <td>${fmtPct(r.avg_15m_atr_pct, 3, false)}</td>
+              <td class="${surge ? "pos bold" : ""}">${Number(r.rel_vol_pct ?? 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}%</td>
+              <td>${fmtUsd(r.vol_24h_usd)}</td>
+              <td class="${d24 > 0 ? "pos" : d24 < 0 ? "neg" : ""}">${fmtPct(d24, 1, true)}</td>
+              <td class="${d48 > 0 ? "pos" : d48 < 0 ? "neg" : ""}">${fmtPct(d48, 1, true)}</td>
+              <td class="${d72 > 0 ? "pos" : d72 < 0 ? "neg" : ""}">${fmtPct(d72, 1, true)}</td>
+              <td class="${td !== null && td > 1.05 ? "pos bold" : td !== null && td < 0.95 ? "neg bold" : ""}">${td !== null ? fmtNum(td, 2) : "—"}</td>
+              <td class="${avgTd !== null && avgTd > 1.05 ? "pos bold" : avgTd !== null && avgTd < 0.95 ? "neg bold" : ""}">${avgTd !== null ? fmtNum(avgTd, 2) : "—"}</td>
+              <td>${fmtUsd(r.avg_trade_usd)}</td>
+              <td class="${vw > 0 ? "pos" : vw < 0 ? "neg" : ""}">${fmtPct(vw, 2, true)}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const hmBody = document.getElementById("hm-tbody");
+      if (!mentions.length) {
+        hmBody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:12px;">No near-miss assets (1–2 filter failures) for current filter settings.</td></tr>`;
+      } else {
+        hmBody.innerHTML = mentions.map(r => {
+          const wv = r.weekly_sma_delta_pct;
+          const td = r.true_delta !== null && r.true_delta !== undefined ? Number(r.true_delta) : null;
+          return `
+            <tr>
+              <td>${r.pair}</td>
+              <td class="${wv !== null && Number(wv) > 1 ? "pos" : wv !== null && Number(wv) < -1 ? "neg" : ""}">${wv !== null && wv !== undefined ? fmtPct(wv, 2, true) : "—"}</td>
+              <td>${fmtPct(r.avg_15m_atr_pct, 3, false)}</td>
+              <td class="${td !== null && td > 1.05 ? "pos bold" : td !== null && td < 0.95 ? "neg bold" : ""}">${td !== null ? fmtNum(td, 2) : "—"}</td>
+              <td class="neg">${r._failures.join(" | ")}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+    }
+
+    function loadData() {
+      document.getElementById("status-text").textContent = "Fetching ./data.json...";
+      fetch("./data.json?t=" + Date.now())
+        .then(res => {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
+        .then(data => {
+          allRows = Array.isArray(data.rows) ? data.rows : [];
+          const bar = data.candle_15m_utc || "—";
+          const gen = data.generated_at_utc || "—";
+          const snaps = data.snapshot_buckets ?? 0;
+          document.getElementById("header-meta").textContent =
+            `15m Bar: ${bar} • Updated: ${gen} • ${allRows.length} pairs • True Δ (0–2): 0=100% Sell, 1=50/50, 2=100% Buy`;
+          document.getElementById("status-text").textContent =
+            `Loaded ${allRows.length} pairs for closed 15m candle ${bar}.`;
+          document.getElementById("snap-badge").textContent = `snapshots ${snaps}`;
+          renderAll();
+        })
+        .catch(err => {
+          document.getElementById("status-text").textContent = `Failed to load ./data.json: ${err.message}`;
+        });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeTab = btn.dataset.tab;
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll("#screener-table th[data-col]").forEach(th => {
+      th.addEventListener("click", () => {
+        const col = th.dataset.col;
+        if (sortCol === col) {
+          sortAsc = !sortAsc;
+        } else {
+          sortCol = col;
+          sortAsc = col === "pair" || col === "avg_15m_spread_pct";
+        }
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll("#hm-table th[data-hm-col]").forEach(th => {
+      th.addEventListener("click", () => {
+        const col = th.dataset.hmCol;
+        if (hmSortCol === col) {
+          hmSortAsc = !hmSortAsc;
+        } else {
+          hmSortCol = col;
+          hmSortAsc = col === "pair" || col === "failures";
+        }
+        renderAll();
+      });
+    });
+
+    document.getElementById("search-input").addEventListener("input", renderAll);
+    document.getElementById("btn-apply").addEventListener("click", renderAll);
+    document.getElementById("btn-reload").addEventListener("click", loadData);
+    document.getElementById("btn-reset-filters").addEventListener("click", () => {
+      document.getElementById("chk-liq").checked = false;
+      document.getElementById("val-liq").value = "0.50";
+      document.getElementById("chk-ma1").checked = true;
+      document.getElementById("per-ma1").value = "200";
+      document.getElementById("type-ma1").value = "SMA";
+      document.getElementById("tf-ma1").value = "1hr";
+      document.getElementById("chk-ma2").checked = true;
+      document.getElementById("per-ma2").value = "200";
+      document.getElementById("type-ma2").value = "SMA";
+      document.getElementById("tf-ma2").value = "15min";
+      document.getElementById("chk-rsi").checked = true;
+      document.getElementById("tf-rsi").value = "1min";
+      document.getElementById("per-rsi").value = "14";
+      document.getElementById("op-rsi").value = "<";
+      document.getElementById("val-rsi").value = "41";
+      document.getElementById("chk-atr").checked = false;
+      document.getElementById("tf-atr").value = "5min";
+      document.getElementById("val-atr").value = "0.5";
+      document.getElementById("chk-vwap").checked = false;
+      document.getElementById("op-vwap").value = ">";
+      document.getElementById("chk-vol24").checked = true;
+      document.getElementById("val-vol24").value = "2.5";
+      document.getElementById("chk-vol8").checked = true;
+      document.getElementById("val-vol8").value = "0.5";
+      renderAll();
+    });
+
+    loadData();
+  </script>
+</body>
+</html>
