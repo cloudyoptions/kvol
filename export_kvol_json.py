@@ -144,7 +144,41 @@ def _load_default_scan_params() -> dict:
     }
 
 
-def _compact_row_for_json(r: dict, hourly_dvols: list[float], avg_sp: float, avg_atr: float | None, avg_td: float | None, scan_params: dict) -> dict:
+def _extract_candle_volume(c) -> float | None:
+    if not isinstance(c, (list, tuple)):
+        return None
+    # Kraken OHLC rows are typically [ts, open, high, low, close, vwap, volume, count]
+    # or compact [ts, open, high, low, close, volume]
+    raw_v = c[6] if len(c) >= 7 else (c[5] if len(c) >= 6 else None)
+    val = kvol._safe_float(raw_v)
+    if val is None or not math.isfinite(val) or val < 0:
+        return None
+    return float(val)
+
+
+def _compute_vol_delta_1h_pct(r: dict, hourly_dvols: list[float]) -> float | None:
+    raw_1h = r.get("candles_1h_raw") or []
+    if isinstance(raw_1h, list) and len(raw_1h) >= 2:
+        prev_v = _extract_candle_volume(raw_1h[-2])
+        curr_v = _extract_candle_volume(raw_1h[-1])
+        if prev_v is not None and curr_v is not None and prev_v > 0:
+            return ((curr_v - prev_v) / prev_v) * 100.0
+    if len(hourly_dvols) >= 2:
+        prev_dv = hourly_dvols[-2]
+        curr_dv = hourly_dvols[-1]
+        if prev_dv > 0 and curr_dv >= 0:
+            return ((curr_dv - prev_dv) / prev_dv) * 100.0
+    return None
+
+
+def _compact_row_for_json(
+    r: dict,
+    hourly_dvols: list[float],
+    avg_sp: float,
+    avg_atr: float | None,
+    avg_td: float | None,
+    scan_params: dict,
+) -> dict:
     pair_key = str(r.get("kraken_pair") or r.get("human") or "")
     vol_24h, d24, d48, d72, trades_1m = kvol._compute_distinct_horizon_deltas(r, hourly_dvols)
     rel_vol = kvol._compute_rel_vol_pct(r, vol_24h)
@@ -153,6 +187,7 @@ def _compact_row_for_json(r: dict, hourly_dvols: list[float], avg_sp: float, avg
     true_delta = kvol._compute_true_delta(r)
     avg_trade = kvol._compute_avg_trade_usd(r, vol_24h, trades_1m)
     vwap_dist = kvol._compute_vwap_dist_pct(r)
+    vol_delta_1h_pct = _compute_vol_delta_1h_pct(r, hourly_dvols)
 
     passed_custom, failures, _ = kvol._evaluate_custom_scan(r, scan_params)
     weekly_vel = kvol._compute_velocity_for_result(r, scan_params)
@@ -186,8 +221,12 @@ def _compact_row_for_json(r: dict, hourly_dvols: list[float], avg_sp: float, avg
                 h_v = float(c[2])
                 l_v = float(c[3])
                 cl_v = float(c[4])
+                vol_v = _extract_candle_volume(c)
                 if math.isfinite(o_v) and math.isfinite(h_v) and math.isfinite(l_v) and math.isfinite(cl_v) and cl_v > 0:
-                    compact_ohlc.append([ts_v, round(o_v, 8), round(h_v, 8), round(l_v, 8), round(cl_v, 8)])
+                    if vol_v is not None:
+                        compact_ohlc.append([ts_v, round(o_v, 8), round(h_v, 8), round(l_v, 8), round(cl_v, 8), round(vol_v, 6)])
+                    else:
+                        compact_ohlc.append([ts_v, round(o_v, 8), round(h_v, 8), round(l_v, 8), round(cl_v, 8)])
         ohlc_map[label] = compact_ohlc
         atr_14 = kvol.compute_atr(raw_list, 14)
         last_cl = series_map[label][-1] if series_map[label] else None
@@ -202,6 +241,7 @@ def _compact_row_for_json(r: dict, hourly_dvols: list[float], avg_sp: float, avg
         "rel_vol_pct": round(rel_vol, 2),
         "vol_24h_usd": round(vol_24h, 2),
         "vol_8h_usd": round(kvol._safe_float(r.get("tvol_8h"), 0.0) or 0.0, 2),
+        "vol_delta_1h_pct": round(vol_delta_1h_pct, 2) if vol_delta_1h_pct is not None else None,
         "delta_24h_pct": round(d24, 2),
         "delta_48h_pct": round(d48, 2),
         "delta_72h_pct": round(d72, 2),
