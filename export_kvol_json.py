@@ -223,6 +223,7 @@ def _compact_row_for_json(r: dict, hourly_dvols: list[float], avg_sp: float, avg
 
 
 async def export_screener_json(out_path: pathlib.Path) -> None:
+    print("Starting Kraken fetch...", flush=True)
     db = await kvol.ensure_db()
     await _ensure_snapshot_tables(db)
 
@@ -231,6 +232,7 @@ async def export_screener_json(out_path: pathlib.Path) -> None:
     bucket = candle_ts // kvol.CANDLE_15M_SECONDS
 
     results = await kvol.fetch_results(snapshot_ts=candle_ts)
+    print(f"Fetched {len(results)} pairs; updating snapshot tables...", flush=True)
 
     for r in results:
         pair = r.get("kraken_pair")
@@ -339,12 +341,13 @@ async def export_screener_json(out_path: pathlib.Path) -> None:
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
-    print(f"Exported {len(rows)} pairs to {out_path} ({distinct_buckets} snapshot buckets)")
+    print(f"Exported {len(rows)} pairs to {out_path} ({distinct_buckets} snapshot buckets)", flush=True)
 
 
 def main() -> None:
     out_file = BASE_DIR / "docs" / "data.json"
     asyncio.run(export_screener_json(out_file))
+    os._exit(0)
 
 
 if __name__ == "__main__":
