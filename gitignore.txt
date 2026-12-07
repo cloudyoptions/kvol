@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.kvol_data/
+*.db
+*.db-wal
+*.db-shm
+candle_dump.json
