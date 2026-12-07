@@ -99,7 +99,7 @@
     .btn-secondary:hover { background: #e5e7eb; }
     .main-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 350px;
+      grid-template-columns: minmax(0, 1fr) 365px;
       gap: 10px;
       align-items: start;
     }
@@ -233,44 +233,6 @@
     .pos { color: var(--text-green); font-weight: 600; }
     .neg { color: var(--text-red); font-weight: 600; }
     .bold { font-weight: 700; }
-    .hm-section {
-      margin-top: 14px;
-    }
-    .warn-banner {
-      background: var(--bg-amber-soft);
-      border: 1px solid #f59e0b;
-      border-radius: 6px;
-      padding: 7px 10px;
-      margin-bottom: 8px;
-    }
-    .warn-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-amber);
-    }
-    .warn-sub {
-      font-size: 10.5px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-    .hm-table td {
-      white-space: normal;
-    }
-    .hm-table td:nth-child(1),
-    .hm-table td:nth-child(2),
-    .hm-table td:nth-child(3),
-    .hm-table td:nth-child(4),
-    .hm-table th:nth-child(1),
-    .hm-table th:nth-child(2),
-    .hm-table th:nth-child(3),
-    .hm-table th:nth-child(4) {
-      text-align: center;
-      white-space: nowrap;
-    }
-    .hm-table th:nth-child(5),
-    .hm-table td:nth-child(5) {
-      text-align: left;
-    }
     .dock-panel {
       background: var(--bg-canvas);
       border: 1px solid var(--border-hair);
@@ -320,6 +282,16 @@
       font-weight: 600;
       cursor: pointer;
     }
+    .tag-prefix {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .field-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
     select, input[type="number"] {
       background: var(--bg-card);
       color: var(--text-primary);
@@ -328,7 +300,45 @@
       padding: 3px 6px;
       font-size: 11.5px;
     }
-    input[type="number"] { width: 78px; }
+    input[type="number"].num-sm { width: 58px; }
+    input[type="number"].num-md { width: 76px; }
+    input[type="number"].num-lg { width: 92px; }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: #6b7280;
+      cursor: pointer;
+    }
+    .slider-val {
+      font-size: 11.5px;
+      font-weight: 700;
+      min-width: 34px;
+      text-align: right;
+    }
+    .rising-formula {
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-green);
+      line-height: 1.35;
+    }
+    .rising-preview {
+      margin-top: 6px;
+      background: var(--bg-green-soft);
+      border: 1px solid #22c55e;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-green);
+      line-height: 1.4;
+      white-space: pre-line;
+    }
     .summary-box {
       background: var(--bg-card);
       border: 1px solid var(--border-hair);
@@ -337,6 +347,12 @@
       font-size: 11px;
       line-height: 1.45;
       white-space: pre-line;
+    }
+    .forming-note {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #c2410c;
+      padding: 2px 4px;
     }
     .status-bar {
       background: var(--bg-card);
@@ -434,27 +450,6 @@
             <tbody id="screener-tbody"></tbody>
           </table>
         </div>
-
-        <div class="hm-section">
-          <div class="warn-banner">
-            <div class="warn-title">Honorable Mentions — Near-Miss Assets (1–2 Filter Failures)</div>
-            <div class="warn-sub">Assets evaluated against active Custom Scan filters that missed 1 or 2 conditions.</div>
-          </div>
-          <div class="table-wrap">
-            <table class="hm-table" id="hm-table">
-              <thead>
-                <tr>
-                  <th data-hm-col="pair">Ticker</th>
-                  <th data-hm-col="weekly_sma_delta_pct">Weekly SMA Δ%</th>
-                  <th data-hm-col="avg_15m_atr_pct">Avg 15m ATR %</th>
-                  <th data-hm-col="true_delta">True Δ (0–2)</th>
-                  <th data-hm-col="failures">Filter Violations</th>
-                </tr>
-              </thead>
-              <tbody id="hm-tbody"></tbody>
-            </table>
-          </div>
-        </div>
       </div>
 
       <aside class="dock-panel">
@@ -463,68 +458,237 @@
           <button class="btn-secondary" id="btn-reset-filters">Reset</button>
         </div>
 
-        <fieldset class="filter-group">
-          <legend>Tradability Gate</legend>
-          <div class="filter-row">
-            <label class="chk-label"><input type="checkbox" id="chk-liq" /> Min Tradability</label>
-            <input type="number" id="val-liq" step="0.05" min="0" max="1" value="0.50" />
-          </div>
-        </fieldset>
-
+        <!-- 1. Trend Filters (Moving Averages) -->
         <fieldset class="filter-group">
           <legend>Trend Filters (Moving Averages)</legend>
           <div class="filter-row">
-            <label class="chk-label"><input type="checkbox" id="chk-ma1" checked /> Price &gt; MA 1</label>
-            <input type="number" id="per-ma1" min="2" max="500" value="200" />
-            <select id="type-ma1"><option value="SMA">SMA</option><option value="EMA">EMA</option></select>
-            <select id="tf-ma1"><option value="1hr" selected>1hr</option><option value="15min">15min</option><option value="5min">5min</option><option value="4hr">4hr</option><option value="Daily">Daily</option></select>
+            <label class="chk-label"><input type="checkbox" id="chk-ma1" /> MA 1 Above Threshold</label>
           </div>
           <div class="filter-row">
-            <label class="chk-label"><input type="checkbox" id="chk-ma2" checked /> Price &gt; MA 2</label>
-            <input type="number" id="per-ma2" min="2" max="500" value="200" />
-            <select id="type-ma2"><option value="SMA">SMA</option><option value="EMA">EMA</option></select>
-            <select id="tf-ma2"><option value="15min" selected>15min</option><option value="1hr">1hr</option><option value="5min">5min</option><option value="4hr">4hr</option><option value="Daily">Daily</option></select>
+            <input type="number" class="num-sm" id="per-ma1" min="2" max="500" value="200" />
+            <select id="type-ma1">
+              <option value="EMA" selected>EMA</option>
+              <option value="SMA">SMA</option>
+            </select>
+            <select id="tf-ma1">
+              <option value="1min">1min</option>
+              <option value="3min">3min</option>
+              <option value="5min">5min</option>
+              <option value="15min">15min</option>
+              <option value="30min">30min</option>
+              <option value="1hr">1hr</option>
+              <option value="4hr" selected>4hr</option>
+              <option value="Daily">Daily</option>
+            </select>
+          </div>
+          <div class="filter-row">
+            <label class="chk-label"><input type="checkbox" id="chk-ma2" /> MA 2 Above Threshold</label>
+          </div>
+          <div class="filter-row">
+            <input type="number" class="num-sm" id="per-ma2" min="2" max="500" value="50" />
+            <select id="type-ma2">
+              <option value="EMA" selected>EMA</option>
+              <option value="SMA">SMA</option>
+            </select>
+            <select id="tf-ma2">
+              <option value="1min">1min</option>
+              <option value="3min">3min</option>
+              <option value="5min">5min</option>
+              <option value="15min">15min</option>
+              <option value="30min">30min</option>
+              <option value="1hr">1hr</option>
+              <option value="4hr" selected>4hr</option>
+              <option value="Daily">Daily</option>
+            </select>
           </div>
         </fieldset>
 
+        <!-- 2. Exhaustion Filters (Wilder RSI) -->
         <fieldset class="filter-group">
-          <legend>Exhaustion Filter (RSI)</legend>
+          <legend>Exhaustion Filters (Wilder RSI)</legend>
           <div class="filter-row">
-            <label class="chk-label"><input type="checkbox" id="chk-rsi" checked /> RSI</label>
-            <select id="tf-rsi"><option value="1min" selected>1min</option><option value="15min">15min</option><option value="1hr">1hr</option></select>
-            <input type="number" id="per-rsi" min="2" max="50" value="14" title="Period" />
-            <select id="op-rsi"><option value="<" selected>&lt;</option><option value="&gt;">&gt;</option></select>
-            <input type="number" id="val-rsi" step="1" min="1" max="99" value="41" />
+            <label class="chk-label"><input type="checkbox" id="chk-rsi" /> Enable RSI Filter</label>
+          </div>
+          <div class="filter-row">
+            <select id="tf-rsi">
+              <option value="1min" selected>1min</option>
+              <option value="3min">3min</option>
+              <option value="5min">5min</option>
+              <option value="15min">15min</option>
+              <option value="30min">30min</option>
+              <option value="1hr">1hr</option>
+              <option value="4hr">4hr</option>
+              <option value="Daily">Daily</option>
+            </select>
+            <span class="tag-prefix">P:</span>
+            <input type="number" class="num-sm" id="per-rsi" min="2" max="100" value="2" />
+            <span class="tag-prefix">B:</span>
+            <input type="number" class="num-sm" id="lb-rsi" min="1" max="200" value="10" />
+          </div>
+          <div class="filter-row">
+            <span class="field-label">RSI</span>
+            <select id="op-rsi">
+              <option value="<" selected>&lt;</option>
+              <option value=">">&gt;</option>
+            </select>
+            <input type="number" class="num-md" id="val-rsi" step="0.5" min="0" max="100" value="89.00" />
           </div>
         </fieldset>
 
+        <!-- 3. Stack Filter (MA1 > MA2 > ...) -->
         <fieldset class="filter-group">
-          <legend>ATR % &amp; Session VWAP</legend>
+          <legend>Stack Filter (MA1 &gt; MA2 &gt; ...)</legend>
           <div class="filter-row">
-            <label class="chk-label"><input type="checkbox" id="chk-atr" /> Min ATR %</label>
-            <select id="tf-atr"><option value="5min" selected>5min</option><option value="15min">15min</option><option value="1hr">1hr</option></select>
-            <input type="number" id="val-atr" step="0.1" min="0" max="100" value="0.5" />
+            <label class="chk-label"><input type="checkbox" id="chk-stack" /> Enable MA Stack</label>
           </div>
           <div class="filter-row">
-            <label class="chk-label"><input type="checkbox" id="chk-vwap" /> Price vs VWAP</label>
-            <select id="op-vwap"><option value="&gt;" selected>&gt;</option><option value="&lt;">&lt;</option></select>
+            <select id="type-stack">
+              <option value="SMA" selected>SMA</option>
+              <option value="EMA">EMA</option>
+            </select>
+            <select id="tf-stack">
+              <option value="1min">1min</option>
+              <option value="3min">3min</option>
+              <option value="5min">5min</option>
+              <option value="15min">15min</option>
+              <option value="30min">30min</option>
+              <option value="1hr">1hr</option>
+              <option value="4hr" selected>4hr</option>
+              <option value="Daily">Daily</option>
+            </select>
+            <span class="tag-prefix">N:</span>
+            <input type="number" class="num-sm" id="n-stack" min="2" max="5" value="2" />
+          </div>
+          <div class="filter-row">
+            <span class="field-label">MA 1:</span>
+            <input type="number" class="num-md" id="per-stack-1" min="2" max="500" value="20" />
+          </div>
+          <div class="filter-row">
+            <span class="field-label">MA 2:</span>
+            <input type="number" class="num-md" id="per-stack-2" min="2" max="500" value="50" />
           </div>
         </fieldset>
 
+        <!-- 4. Volatility Filters (ATR %) -->
+        <fieldset class="filter-group">
+          <legend>Volatility Filters (ATR %)</legend>
+          <div class="filter-row">
+            <label class="chk-label"><input type="checkbox" id="chk-atr" /> Enable Min ATR %</label>
+          </div>
+          <div class="filter-row">
+            <select id="tf-atr">
+              <option value="1min">1min</option>
+              <option value="3min">3min</option>
+              <option value="5min">5min</option>
+              <option value="15min" selected>15min</option>
+              <option value="30min">30min</option>
+              <option value="1hr">1hr</option>
+              <option value="4hr">4hr</option>
+              <option value="Daily">Daily</option>
+            </select>
+            <span class="tag-prefix">P:</span>
+            <input type="number" class="num-sm" id="per-atr" min="2" max="100" value="14" />
+            <input type="number" class="num-md" id="val-atr" step="0.05" min="0" max="100" value="0.50" />
+            <span class="field-label">%</span>
+          </div>
+        </fieldset>
+
+        <!-- 5. Closed Green Candle Body % -->
+        <fieldset class="filter-group">
+          <legend>Closed Green Candle Body %</legend>
+          <div class="filter-row">
+            <label class="chk-label"><input type="checkbox" id="chk-green" /> Most Recently Closed Candle is Green</label>
+          </div>
+          <div class="filter-row">
+            <span class="field-label">Timeframe:</span>
+            <select id="tf-green">
+              <option value="1min">1min</option>
+              <option value="3min">3min</option>
+              <option value="5min">5min</option>
+              <option value="15min">15min</option>
+              <option value="30min">30min</option>
+              <option value="1hr">1hr</option>
+              <option value="4hr" selected>4hr</option>
+              <option value="Daily">Daily</option>
+            </select>
+          </div>
+          <div class="slider-row">
+            <input type="range" id="val-green-pct" min="0" max="100" step="1" value="0" />
+            <span class="slider-val" id="lbl-green-pct">0%</span>
+          </div>
+        </fieldset>
+
+        <!-- 6. Dynamic Trend Filter (Rising MA) -->
+        <fieldset class="filter-group">
+          <legend>Dynamic Trend Filter (Rising MA)</legend>
+          <div class="filter-row">
+            <label class="chk-label"><input type="checkbox" id="chk-rising" /> Enable Rising MA Filter</label>
+          </div>
+          <div class="filter-row">
+            <select id="type-rising">
+              <option value="EMA" selected>EMA</option>
+              <option value="SMA">SMA</option>
+            </select>
+            <span class="tag-prefix">N:</span>
+            <input type="number" class="num-sm" id="per-rising" min="2" max="500" value="50" />
+            <select id="tf-rising">
+              <option value="1min">1min</option>
+              <option value="3min">3min</option>
+              <option value="5min">5min</option>
+              <option value="15min">15min</option>
+              <option value="30min">30min</option>
+              <option value="1hr">1hr</option>
+              <option value="4hr" selected>4hr</option>
+              <option value="Daily">Daily</option>
+            </select>
+          </div>
+          <div class="filter-row">
+            <span class="field-label">Lookback:</span>
+            <input type="number" class="num-lg" id="days-rising" step="0.01" min="0.1" max="365" value="21.67" />
+            <span class="field-label">days</span>
+          </div>
+          <div class="rising-formula" id="rising-formula-text">
+            22d × 6b/d → K=131 (181/720 bars) • EMA_now &gt; EMA_131b_ago
+          </div>
+          <div class="rising-preview" id="rising-preview-box">
+            EMA(50) 22d (131b) @ 4hr:
+            No rising matches in current snapshot.
+          </div>
+        </fieldset>
+
+        <!-- 7. VWAP Filter (Resets 7pm CT) -->
+        <fieldset class="filter-group">
+          <legend>VWAP Filter (Resets 7pm CT)</legend>
+          <div class="filter-row">
+            <label class="chk-label"><input type="checkbox" id="chk-vwap" /> Enable Session VWAP Filter</label>
+          </div>
+          <div class="filter-row">
+            <span class="field-label">Price vs. VWAP:</span>
+            <select id="op-vwap">
+              <option value="&gt;" selected>&gt;</option>
+              <option value="&lt;">&lt;</option>
+            </select>
+          </div>
+        </fieldset>
+
+        <!-- 8. Liquidity Constraints -->
         <fieldset class="filter-group">
           <legend>Liquidity Constraints</legend>
           <div class="filter-row">
-            <label class="chk-label"><input type="checkbox" id="chk-vol24" checked /> 24H Vol (M$)</label>
-            <input type="number" id="val-vol24" step="0.5" min="0" max="500" value="2.5" />
+            <label class="chk-label"><input type="checkbox" id="chk-vol24" /> 24H Vol</label>
+            <input type="number" class="num-md" id="val-vol24" step="0.25" min="0" max="1000" value="0.00" />
+            <span class="field-label">M$</span>
           </div>
           <div class="filter-row">
-            <label class="chk-label"><input type="checkbox" id="chk-vol8" checked /> 8H Vol (M$)</label>
-            <input type="number" id="val-vol8" step="0.25" min="0" max="200" value="0.5" />
+            <label class="chk-label"><input type="checkbox" id="chk-vol8" /> 8H Vol</label>
+            <input type="number" class="num-md" id="val-vol8" step="0.25" min="0" max="1000" value="0.50" />
+            <span class="field-label">M$</span>
           </div>
         </fieldset>
 
         <button class="btn-primary" id="btn-apply">Apply Filters</button>
         <div class="summary-box" id="filter-summary">Filter Status: Ready</div>
+        <div class="forming-note" id="forming-note">0 of 0 passing pairs have a forming 1m bar.</div>
       </aside>
     </div>
 
@@ -539,8 +703,17 @@
     let activeTab = "top24";
     let sortCol = "avg_15m_spread_pct";
     let sortAsc = true;
-    let hmSortCol = "failures";
-    let hmSortAsc = true;
+
+    const BARS_PER_DAY_MAP = {
+      "1min": 1440,
+      "3min": 480,
+      "5min": 288,
+      "15min": 96,
+      "30min": 48,
+      "1hr": 24,
+      "4hr": 6,
+      "Daily": 1,
+    };
 
     function fmtUsd(v) {
       if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
@@ -565,23 +738,41 @@
       return Number(v).toFixed(decimals);
     }
 
-    function calcMA(closes, period, maType) {
-      if (!Array.isArray(closes) || closes.length < period) return null;
+    function calcMASeries(closes, period, maType) {
+      if (!Array.isArray(closes) || closes.length < period || period < 1) return [];
+      const out = new Array(closes.length).fill(null);
       if (maType === "EMA") {
         const k = 2.0 / (period + 1);
         let ema = closes.slice(0, period).reduce((a, b) => a + b, 0) / period;
+        out[period - 1] = ema;
         for (let i = period; i < closes.length; i++) {
           ema = closes[i] * k + ema * (1 - k);
+          out[i] = ema;
         }
-        return ema;
+        return out;
       }
-      const slice = closes.slice(-period);
-      return slice.reduce((a, b) => a + b, 0) / period;
+      let sum = 0;
+      for (let i = 0; i < closes.length; i++) {
+        sum += closes[i];
+        if (i >= period) sum -= closes[i - period];
+        if (i >= period - 1) out[i] = sum / period;
+      }
+      return out;
     }
 
-    function calcRSI(closes, period) {
-      if (!Array.isArray(closes) || closes.length < period + 1) return null;
-      let gains = 0, losses = 0;
+    function calcLatestMA(closes, period, maType) {
+      const series = calcMASeries(closes, period, maType);
+      for (let i = series.length - 1; i >= 0; i--) {
+        if (series[i] !== null && series[i] !== undefined) return series[i];
+      }
+      return null;
+    }
+
+    function calcWilderRSISeries(closes, period) {
+      if (!Array.isArray(closes) || closes.length < period + 1 || period < 1) return [];
+      const out = new Array(closes.length).fill(null);
+      let gains = 0;
+      let losses = 0;
       for (let i = 1; i <= period; i++) {
         const d = closes[i] - closes[i - 1];
         if (d > 0) gains += d;
@@ -589,38 +780,90 @@
       }
       let avgG = gains / period;
       let avgL = losses / period;
+      out[period] = avgL === 0 ? (avgG > 0 ? 100.0 : 50.0) : 100.0 - (100.0 / (1.0 + avgG / avgL));
       for (let i = period + 1; i < closes.length; i++) {
         const d = closes[i] - closes[i - 1];
         avgG = (avgG * (period - 1) + Math.max(d, 0)) / period;
         avgL = (avgL * (period - 1) + Math.max(-d, 0)) / period;
+        out[i] = avgL === 0 ? (avgG > 0 ? 100.0 : 50.0) : 100.0 - (100.0 / (1.0 + avgG / avgL));
       }
-      if (avgL === 0) return avgG > 0 ? 100.0 : 50.0;
-      const rs = avgG / avgL;
-      return 100.0 - (100.0 / (1.0 + rs));
+      return out;
+    }
+
+    function calcATRFromCandles(ohlcList, period, fallbackPct) {
+      if (Array.isArray(ohlcList) && ohlcList.length >= period + 1) {
+        const trs = [];
+        for (let i = 1; i < ohlcList.length; i++) {
+          const prevClose = Number(ohlcList[i - 1][4]);
+          const high = Number(ohlcList[i][2]);
+          const low = Number(ohlcList[i][3]);
+          const tr = Math.max(high - low, Math.abs(high - prevClose), Math.abs(low - prevClose));
+          trs.push(tr);
+        }
+        if (trs.length >= period) {
+          let atr = trs.slice(0, period).reduce((a, b) => a + b, 0) / period;
+          for (let i = period; i < trs.length; i++) {
+            atr = (atr * (period - 1) + trs[i]) / period;
+          }
+          const lastClose = Number(ohlcList[ohlcList.length - 1][4]);
+          if (lastClose > 0) return (atr / lastClose) * 100.0;
+        }
+      }
+      return fallbackPct !== null && fallbackPct !== undefined ? Number(fallbackPct) : null;
     }
 
     function getScanConfig() {
+      const days = Math.max(0.1, parseFloat(document.getElementById("days-rising").value) || 21.67);
+      const tfRising = document.getElementById("tf-rising").value;
+      const bpd = BARS_PER_DAY_MAP[tfRising] || 6;
+      const roundedDays = Math.round(days);
+      const kLookback = Math.max(1, Math.round(days * bpd));
       return {
-        useLiq: document.getElementById("chk-liq").checked,
-        minLiq: parseFloat(document.getElementById("val-liq").value) || 0,
         useMa1: document.getElementById("chk-ma1").checked,
         perMa1: parseInt(document.getElementById("per-ma1").value, 10) || 200,
         typeMa1: document.getElementById("type-ma1").value,
         tfMa1: document.getElementById("tf-ma1").value,
+
         useMa2: document.getElementById("chk-ma2").checked,
-        perMa2: parseInt(document.getElementById("per-ma2").value, 10) || 200,
+        perMa2: parseInt(document.getElementById("per-ma2").value, 10) || 50,
         typeMa2: document.getElementById("type-ma2").value,
         tfMa2: document.getElementById("tf-ma2").value,
+
         useRsi: document.getElementById("chk-rsi").checked,
         tfRsi: document.getElementById("tf-rsi").value,
-        perRsi: parseInt(document.getElementById("per-rsi").value, 10) || 14,
+        perRsi: parseInt(document.getElementById("per-rsi").value, 10) || 2,
+        lbRsi: parseInt(document.getElementById("lb-rsi").value, 10) || 10,
         opRsi: document.getElementById("op-rsi").value,
-        valRsi: parseFloat(document.getElementById("val-rsi").value) || 41,
+        valRsi: parseFloat(document.getElementById("val-rsi").value) ?? 89.0,
+
+        useStack: document.getElementById("chk-stack").checked,
+        typeStack: document.getElementById("type-stack").value,
+        tfStack: document.getElementById("tf-stack").value,
+        nStack: Math.max(2, Math.min(5, parseInt(document.getElementById("n-stack").value, 10) || 2)),
+        perStack1: parseInt(document.getElementById("per-stack-1").value, 10) || 20,
+        perStack2: parseInt(document.getElementById("per-stack-2").value, 10) || 50,
+
         useAtr: document.getElementById("chk-atr").checked,
         tfAtr: document.getElementById("tf-atr").value,
-        valAtr: parseFloat(document.getElementById("val-atr").value) || 0,
+        perAtr: parseInt(document.getElementById("per-atr").value, 10) || 14,
+        valAtr: parseFloat(document.getElementById("val-atr").value) ?? 0.5,
+
+        useGreen: document.getElementById("chk-green").checked,
+        tfGreen: document.getElementById("tf-green").value,
+        minGreenBodyPct: parseFloat(document.getElementById("val-green-pct").value) || 0,
+
+        useRising: document.getElementById("chk-rising").checked,
+        typeRising: document.getElementById("type-rising").value,
+        perRising: parseInt(document.getElementById("per-rising").value, 10) || 50,
+        tfRising,
+        daysRising: days,
+        roundedDays,
+        bpd,
+        kLookback,
+
         useVwap: document.getElementById("chk-vwap").checked,
         opVwap: document.getElementById("op-vwap").value,
+
         useVol24: document.getElementById("chk-vol24").checked,
         minVol24: (parseFloat(document.getElementById("val-vol24").value) || 0) * 1e6,
         useVol8: document.getElementById("chk-vol8").checked,
@@ -628,93 +871,171 @@
       };
     }
 
+    function evaluateRisingMA(r, cfg) {
+      const closes = (r.closes || {})[cfg.tfRising] || [];
+      const series = calcMASeries(closes, cfg.perRising, cfg.typeRising);
+      if (series.length <= cfg.kLookback) return { ok: false, growthPct: null };
+      const nowIdx = series.length - 1;
+      const pastIdx = nowIdx - cfg.kLookback;
+      const maNow = series[nowIdx];
+      const maPast = series[pastIdx];
+      if (maNow === null || maPast === null || maPast === 0) return { ok: false, growthPct: null };
+      const growthPct = ((maNow - maPast) / Math.abs(maPast)) * 100.0;
+      return { ok: maNow > maPast, growthPct };
+    }
+
     function evaluateRowCustom(r, cfg) {
       const failures = [];
-      if (cfg.useLiq) {
-        const sc = Number(r.combined_tradability ?? 0);
-        if (sc < cfg.minLiq) failures.push(`Tradability ${sc.toFixed(2)} < ${cfg.minLiq.toFixed(2)}`);
-      }
-      if (cfg.useVol24) {
-        const v24 = Number(r.vol_24h_usd ?? 0);
-        if (v24 < cfg.minVol24) failures.push(`24H Vol $${(v24 / 1e6).toFixed(2)}M < $${(cfg.minVol24 / 1e6).toFixed(2)}M`);
-      }
-      if (cfg.useVol8) {
-        const v8 = Number(r.vol_8h_usd ?? 0);
-        if (v8 < cfg.minVol8) failures.push(`8H Vol $${(v8 / 1e6).toFixed(2)}M < $${(cfg.minVol8 / 1e6).toFixed(2)}M`);
-      }
       const closesMap = r.closes || {};
+      const ohlcMap = r.ohlc || {};
+
       if (cfg.useMa1) {
         const c1 = closesMap[cfg.tfMa1] || [];
-        const ma1 = calcMA(c1, cfg.perMa1, cfg.typeMa1);
+        const ma1 = calcLatestMA(c1, cfg.perMa1, cfg.typeMa1);
         const px1 = c1.length ? c1[c1.length - 1] : null;
-        if (ma1 === null || px1 === null) {
-          failures.push(`${cfg.typeMa1}1(${cfg.perMa1}@${cfg.tfMa1}): insufficient data`);
-        } else if (!(px1 > ma1)) {
-          failures.push(`${cfg.typeMa1}1: ${px1} <= ${ma1.toFixed(4)} (${cfg.tfMa1})`);
-        }
+        if (ma1 === null || px1 === null) failures.push(`MA1(${cfg.perMa1}@${cfg.tfMa1}) data`);
+        else if (!(px1 > ma1)) failures.push(`MA1(${cfg.perMa1}@${cfg.tfMa1})`);
       }
+
       if (cfg.useMa2) {
         const c2 = closesMap[cfg.tfMa2] || [];
-        const ma2 = calcMA(c2, cfg.perMa2, cfg.typeMa2);
+        const ma2 = calcLatestMA(c2, cfg.perMa2, cfg.typeMa2);
         const px2 = c2.length ? c2[c2.length - 1] : null;
-        if (ma2 === null || px2 === null) {
-          failures.push(`${cfg.typeMa2}2(${cfg.perMa2}@${cfg.tfMa2}): insufficient data`);
-        } else if (!(px2 > ma2)) {
-          failures.push(`${cfg.typeMa2}2: ${px2} <= ${ma2.toFixed(4)} (${cfg.tfMa2})`);
-        }
+        if (ma2 === null || px2 === null) failures.push(`MA2(${cfg.perMa2}@${cfg.tfMa2}) data`);
+        else if (!(px2 > ma2)) failures.push(`MA2(${cfg.perMa2}@${cfg.tfMa2})`);
       }
+
       if (cfg.useRsi) {
         const cr = closesMap[cfg.tfRsi] || [];
-        const rsiVal = calcRSI(cr, cfg.perRsi);
-        if (rsiVal === null) {
-          failures.push(`RSI(${cfg.perRsi}@${cfg.tfRsi}): insufficient data`);
-        } else if (cfg.opRsi === "<" && !(rsiVal < cfg.valRsi)) {
-          failures.push(`RSI(${cfg.tfRsi}) ${rsiVal.toFixed(1)} >= ${cfg.valRsi}`);
-        } else if (cfg.opRsi === ">" && !(rsiVal > cfg.valRsi)) {
-          failures.push(`RSI(${cfg.tfRsi}) ${rsiVal.toFixed(1)} <= ${cfg.valRsi}`);
+        const rsiSeries = calcWilderRSISeries(cr, cfg.perRsi).filter(x => x !== null);
+        if (!rsiSeries.length) {
+          failures.push(`RSI(${cfg.perRsi}@${cfg.tfRsi}) data`);
+        } else {
+          const windowVals = rsiSeries.slice(-Math.max(1, cfg.lbRsi));
+          const matched = cfg.opRsi === "<"
+            ? windowVals.some(v => v < cfg.valRsi)
+            : windowVals.some(v => v > cfg.valRsi);
+          if (!matched) failures.push(`RSI(${cfg.tfRsi}) ${cfg.opRsi} ${cfg.valRsi}`);
         }
       }
+
+      if (cfg.useStack) {
+        const cs = closesMap[cfg.tfStack] || [];
+        const maVals = [cfg.perStack1, cfg.perStack2].slice(0, cfg.nStack).map(p => calcLatestMA(cs, p, cfg.typeStack));
+        if (maVals.some(v => v === null)) {
+          failures.push(`Stack(${cfg.tfStack}) data`);
+        } else {
+          let stacked = true;
+          for (let i = 0; i < maVals.length - 1; i++) {
+            if (!(maVals[i] > maVals[i + 1])) stacked = false;
+          }
+          if (!stacked) failures.push(`Stack(${cfg.tfStack})`);
+        }
+      }
+
       if (cfg.useAtr) {
-        const atrMap = r.atr_pct_by_tf || {};
-        const aVal = atrMap[cfg.tfAtr] ?? r.avg_15m_atr_pct;
-        if (aVal === null || aVal === undefined) {
-          failures.push(`ATR(${cfg.tfAtr}): no data`);
-        } else if (Number(aVal) < cfg.valAtr) {
-          failures.push(`ATR(${cfg.tfAtr}) ${Number(aVal).toFixed(3)}% < ${cfg.valAtr}%`);
+        const atrVal = calcATRFromCandles(ohlcMap[cfg.tfAtr], cfg.perAtr, (r.atr_pct_by_tf || {})[cfg.tfAtr] ?? r.avg_15m_atr_pct);
+        if (atrVal === null || atrVal === undefined || Number.isNaN(Number(atrVal))) {
+          failures.push(`ATR(${cfg.tfAtr}) data`);
+        } else if (!(Number(atrVal) >= cfg.valAtr)) {
+          failures.push(`ATR(${cfg.tfAtr}) < ${cfg.valAtr}%`);
         }
       }
+
+      if (cfg.useGreen) {
+        const candles = ohlcMap[cfg.tfGreen] || [];
+        const lastC = candles.length ? candles[candles.length - 1] : null;
+        if (!lastC || lastC.length < 5) {
+          failures.push(`Green(${cfg.tfGreen}) data`);
+        } else {
+          const openPx = Number(lastC[1]);
+          const highPx = Number(lastC[2]);
+          const lowPx = Number(lastC[3]);
+          const closePx = Number(lastC[4]);
+          const range = highPx - lowPx;
+          const body = closePx - openPx;
+          const bodyPct = range > 0 ? Math.max(0, (body / range) * 100.0) : 0;
+          if (!(closePx > openPx && bodyPct >= cfg.minGreenBodyPct)) {
+            failures.push(`Green(${cfg.tfGreen})`);
+          }
+        }
+      }
+
+      if (cfg.useRising) {
+        const risingRes = evaluateRisingMA(r, cfg);
+        if (!risingRes.ok) failures.push(`Rising ${cfg.typeRising}(${cfg.perRising})`);
+      }
+
       if (cfg.useVwap) {
         const px = r.price_1m;
         const vw = r.session_vwap;
         if (px === null || px === undefined || vw === null || vw === undefined) {
-          failures.push("VWAP: no data");
+          failures.push("VWAP data");
         } else if (cfg.opVwap === ">" && !(Number(px) > Number(vw))) {
-          failures.push(`Price ${px} <= VWAP ${Number(vw).toFixed(4)}`);
+          failures.push("Price <= VWAP");
         } else if (cfg.opVwap === "<" && !(Number(px) < Number(vw))) {
-          failures.push(`Price ${px} >= VWAP ${Number(vw).toFixed(4)}`);
+          failures.push("Price >= VWAP");
         }
       }
+
+      if (cfg.useVol24) {
+        const v24 = Number(r.vol_24h_usd ?? 0);
+        if (!(v24 >= cfg.minVol24)) failures.push("24H Vol");
+      }
+
+      if (cfg.useVol8) {
+        const v8 = Number(r.vol_8h_usd ?? 0);
+        if (!(v8 >= cfg.minVol8)) failures.push("8H Vol");
+      }
+
       return { passed: failures.length === 0, failures };
     }
 
-    function updateSummaryText(cfg) {
-      const lines = [];
-      if (cfg.useLiq) lines.push(`• Tradability >= ${cfg.minLiq.toFixed(2)}`);
-      if (cfg.useMa1) lines.push(`• Price > ${cfg.perMa1}-${cfg.typeMa1} (${cfg.tfMa1})`);
-      if (cfg.useMa2) lines.push(`• Price > ${cfg.perMa2}-${cfg.typeMa2} (${cfg.tfMa2})`);
-      if (cfg.useRsi) lines.push(`• RSI(${cfg.perRsi}@${cfg.tfRsi}) ${cfg.opRsi} ${cfg.valRsi}`);
-      if (cfg.useAtr) lines.push(`• ATR(${cfg.tfAtr}) >= ${cfg.valAtr}%`);
-      if (cfg.useVwap) lines.push(`• Price ${cfg.opVwap} Session VWAP`);
-      if (cfg.useVol24) lines.push(`• 24H Vol >= $${(cfg.minVol24 / 1e6).toFixed(1)}M`);
-      if (cfg.useVol8) lines.push(`• 8H Vol >= $${(cfg.minVol8 / 1e6).toFixed(1)}M`);
-      document.getElementById("filter-summary").textContent =
-        lines.length ? lines.join("\n") : "No custom filters enabled.";
+    function updateFilterUI(cfg, evaluated) {
+      document.getElementById("lbl-green-pct").textContent = `${Math.round(cfg.minGreenBodyPct)}%`;
+      const totalBarsApprox = cfg.bpd * 120;
+      document.getElementById("rising-formula-text").textContent =
+        `${cfg.roundedDays}d × ${cfg.bpd}b/d → K=${cfg.kLookback} (${cfg.kLookback}/${totalBarsApprox} bars) • ${cfg.typeRising}_now > ${cfg.typeRising}_${cfg.kLookback}b_ago`;
+
+      const risingHits = evaluated
+        .map(r => ({ pair: r.pair, res: evaluateRisingMA(r, cfg) }))
+        .filter(item => item.res.ok && item.res.growthPct !== null)
+        .sort((a, b) => b.res.growthPct - a.res.growthPct)
+        .slice(0, 4);
+
+      const previewEl = document.getElementById("rising-preview-box");
+      const headerLine = `${cfg.typeRising}(${cfg.perRising}) ${cfg.roundedDays}d (${cfg.kLookback}b) @ ${cfg.tfRising}:`;
+      if (risingHits.length) {
+        const hitLines = risingHits.map(h => `${h.pair}: ${h.res.growthPct >= 0 ? "+" : ""}${h.res.growthPct.toFixed(2)}%`);
+        previewEl.textContent = `${headerLine}\n${hitLines.join("\n")}`;
+      } else {
+        previewEl.textContent = `${headerLine}\nNo rising matches in current snapshot.`;
+      }
+
+      const activeLines = [];
+      if (cfg.useMa1) activeLines.push(`• MA1: ${cfg.perMa1} ${cfg.typeMa1} @ ${cfg.tfMa1}`);
+      if (cfg.useMa2) activeLines.push(`• MA2: ${cfg.perMa2} ${cfg.typeMa2} @ ${cfg.tfMa2}`);
+      if (cfg.useRsi) activeLines.push(`• RSI: ${cfg.tfRsi} P:${cfg.perRsi} B:${cfg.lbRsi} ${cfg.opRsi} ${cfg.valRsi.toFixed(2)}`);
+      if (cfg.useStack) activeLines.push(`• Stack: ${cfg.typeStack} @ ${cfg.tfStack} N:${cfg.nStack}`);
+      if (cfg.useAtr) activeLines.push(`• ATR: ${cfg.tfAtr} P:${cfg.perAtr} >= ${cfg.valAtr.toFixed(2)}%`);
+      if (cfg.useGreen) activeLines.push(`• Green Candle: ${cfg.tfGreen} >= ${Math.round(cfg.minGreenBodyPct)}%`);
+      if (cfg.useRising) activeLines.push(`• Rising MA: ${cfg.typeRising}(${cfg.perRising}) @ ${cfg.tfRising} (${cfg.daysRising}d)`);
+      if (cfg.useVwap) activeLines.push(`• VWAP: Price ${cfg.opVwap} Session VWAP`);
+      if (cfg.useVol24) activeLines.push(`• 24H Vol >= $${(cfg.minVol24 / 1e6).toFixed(2)}M`);
+      if (cfg.useVol8) activeLines.push(`• 8H Vol >= $${(cfg.minVol8 / 1e6).toFixed(2)}M`);
+
+      const passCount = evaluated.filter(r => r._passed).length;
+      document.getElementById("filter-summary").textContent = activeLines.length
+        ? `Filter Status: ${passCount} passing\n${activeLines.join("\n")}`
+        : `Filter Status: Ready (${passCount} passing)`;
+
+      document.getElementById("forming-note").textContent =
+        `0 of ${passCount} passing pairs have a forming 1m bar.`;
     }
 
     function getRowsForActiveTab() {
       const q = document.getElementById("search-input").value.trim().toLowerCase();
       const cfg = getScanConfig();
-      updateSummaryText(cfg);
 
       const evaluated = allRows.map(r => {
         const res = evaluateRowCustom(r, cfg);
@@ -723,6 +1044,7 @@
 
       const passCount = evaluated.filter(r => r._passed).length;
       document.getElementById("custom-pass-count").textContent = String(passCount);
+      updateFilterUI(cfg, evaluated);
 
       let list = evaluated.filter(r => !q || String(r.pair || "").toLowerCase().includes(q));
       if (activeTab === "top24") {
@@ -746,30 +1068,7 @@
         return sortAsc ? na - nb : nb - na;
       });
 
-      const mentions = evaluated
-        .filter(r => !r._passed && r._failures.length >= 1 && r._failures.length <= 2)
-        .filter(r => !q || String(r.pair || "").toLowerCase().includes(q))
-        .slice(0, 20);
-
-      mentions.sort((a, b) => {
-        if (hmSortCol === "pair") {
-          return hmSortAsc
-            ? String(a.pair || "").localeCompare(String(b.pair || ""))
-            : String(b.pair || "").localeCompare(String(a.pair || ""));
-        }
-        if (hmSortCol === "failures") {
-          return hmSortAsc
-            ? a._failures.length - b._failures.length
-            : b._failures.length - a._failures.length;
-        }
-        const av = a[hmSortCol];
-        const bv = b[hmSortCol];
-        const na = av === null || av === undefined ? (hmSortAsc ? Infinity : -Infinity) : Number(av);
-        const nb = bv === null || bv === undefined ? (hmSortAsc ? Infinity : -Infinity) : Number(bv);
-        return hmSortAsc ? na - nb : nb - na;
-      });
-
-      return { list, mentions };
+      return list;
     }
 
     function renderStats(rows) {
@@ -801,7 +1100,7 @@
     }
 
     function renderAll() {
-      const { list, mentions } = getRowsForActiveTab();
+      const list = getRowsForActiveTab();
       renderStats(list);
 
       const tbody = document.getElementById("screener-tbody");
@@ -835,25 +1134,57 @@
           `;
         }).join("");
       }
+    }
 
-      const hmBody = document.getElementById("hm-tbody");
-      if (!mentions.length) {
-        hmBody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:12px;">No near-miss assets (1–2 filter failures) for current filter settings.</td></tr>`;
-      } else {
-        hmBody.innerHTML = mentions.map(r => {
-          const wv = r.weekly_sma_delta_pct;
-          const td = r.true_delta !== null && r.true_delta !== undefined ? Number(r.true_delta) : null;
-          return `
-            <tr>
-              <td>${r.pair}</td>
-              <td class="${wv !== null && Number(wv) > 1 ? "pos" : wv !== null && Number(wv) < -1 ? "neg" : ""}">${wv !== null && wv !== undefined ? fmtPct(wv, 2, true) : "—"}</td>
-              <td>${fmtPct(r.avg_15m_atr_pct, 3, false)}</td>
-              <td class="${td !== null && td > 1.05 ? "pos bold" : td !== null && td < 0.95 ? "neg bold" : ""}">${td !== null ? fmtNum(td, 2) : "—"}</td>
-              <td class="neg">${r._failures.join(" | ")}</td>
-            </tr>
-          `;
-        }).join("");
-      }
+    function resetFiltersToDefaults() {
+      document.getElementById("chk-ma1").checked = false;
+      document.getElementById("per-ma1").value = "200";
+      document.getElementById("type-ma1").value = "EMA";
+      document.getElementById("tf-ma1").value = "4hr";
+
+      document.getElementById("chk-ma2").checked = false;
+      document.getElementById("per-ma2").value = "50";
+      document.getElementById("type-ma2").value = "EMA";
+      document.getElementById("tf-ma2").value = "4hr";
+
+      document.getElementById("chk-rsi").checked = false;
+      document.getElementById("tf-rsi").value = "1min";
+      document.getElementById("per-rsi").value = "2";
+      document.getElementById("lb-rsi").value = "10";
+      document.getElementById("op-rsi").value = "<";
+      document.getElementById("val-rsi").value = "89.00";
+
+      document.getElementById("chk-stack").checked = false;
+      document.getElementById("type-stack").value = "SMA";
+      document.getElementById("tf-stack").value = "4hr";
+      document.getElementById("n-stack").value = "2";
+      document.getElementById("per-stack-1").value = "20";
+      document.getElementById("per-stack-2").value = "50";
+
+      document.getElementById("chk-atr").checked = false;
+      document.getElementById("tf-atr").value = "15min";
+      document.getElementById("per-atr").value = "14";
+      document.getElementById("val-atr").value = "0.50";
+
+      document.getElementById("chk-green").checked = false;
+      document.getElementById("tf-green").value = "4hr";
+      document.getElementById("val-green-pct").value = "0";
+
+      document.getElementById("chk-rising").checked = false;
+      document.getElementById("type-rising").value = "EMA";
+      document.getElementById("per-rising").value = "50";
+      document.getElementById("tf-rising").value = "4hr";
+      document.getElementById("days-rising").value = "21.67";
+
+      document.getElementById("chk-vwap").checked = false;
+      document.getElementById("op-vwap").value = ">";
+
+      document.getElementById("chk-vol24").checked = false;
+      document.getElementById("val-vol24").value = "0.00";
+      document.getElementById("chk-vol8").checked = false;
+      document.getElementById("val-vol8").value = "0.50";
+
+      renderAll();
     }
 
     function loadData() {
@@ -902,50 +1233,15 @@
       });
     });
 
-    document.querySelectorAll("#hm-table th[data-hm-col]").forEach(th => {
-      th.addEventListener("click", () => {
-        const col = th.dataset.hmCol;
-        if (hmSortCol === col) {
-          hmSortAsc = !hmSortAsc;
-        } else {
-          hmSortCol = col;
-          hmSortAsc = col === "pair" || col === "failures";
-        }
-        renderAll();
-      });
-    });
-
     document.getElementById("search-input").addEventListener("input", renderAll);
+    document.getElementById("val-green-pct").addEventListener("input", () => {
+      document.getElementById("lbl-green-pct").textContent = `${document.getElementById("val-green-pct").value}%`;
+    });
     document.getElementById("btn-apply").addEventListener("click", renderAll);
     document.getElementById("btn-reload").addEventListener("click", loadData);
-    document.getElementById("btn-reset-filters").addEventListener("click", () => {
-      document.getElementById("chk-liq").checked = false;
-      document.getElementById("val-liq").value = "0.50";
-      document.getElementById("chk-ma1").checked = true;
-      document.getElementById("per-ma1").value = "200";
-      document.getElementById("type-ma1").value = "SMA";
-      document.getElementById("tf-ma1").value = "1hr";
-      document.getElementById("chk-ma2").checked = true;
-      document.getElementById("per-ma2").value = "200";
-      document.getElementById("type-ma2").value = "SMA";
-      document.getElementById("tf-ma2").value = "15min";
-      document.getElementById("chk-rsi").checked = true;
-      document.getElementById("tf-rsi").value = "1min";
-      document.getElementById("per-rsi").value = "14";
-      document.getElementById("op-rsi").value = "<";
-      document.getElementById("val-rsi").value = "41";
-      document.getElementById("chk-atr").checked = false;
-      document.getElementById("tf-atr").value = "5min";
-      document.getElementById("val-atr").value = "0.5";
-      document.getElementById("chk-vwap").checked = false;
-      document.getElementById("op-vwap").value = ">";
-      document.getElementById("chk-vol24").checked = true;
-      document.getElementById("val-vol24").value = "2.5";
-      document.getElementById("chk-vol8").checked = true;
-      document.getElementById("val-vol8").value = "0.5";
-      renderAll();
-    });
+    document.getElementById("btn-reset-filters").addEventListener("click", resetFiltersToDefaults);
 
+    resetFiltersToDefaults();
     loadData();
   </script>
 </body>
