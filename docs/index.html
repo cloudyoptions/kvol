@@ -477,7 +477,7 @@
             </select>
           </div>
           <div class="filter-row">
-            <label class="chk-label"><input type="checkbox" id="chk-ma2" checked /> MA 2 Above Threshold</label>
+            <label class="chk-label"><input type="checkbox" id="chk-ma2" /> MA 2 Above Threshold</label>
           </div>
           <div class="filter-row">
             <input type="number" class="num-sm" id="per-ma2" min="2" max="500" value="50" />
@@ -502,7 +502,7 @@
         <fieldset class="filter-group">
           <legend>Exhaustion Filters (Wilder RSI)</legend>
           <div class="filter-row">
-            <label class="chk-label"><input type="checkbox" id="chk-rsi" checked /> Enable RSI Filter</label>
+            <label class="chk-label"><input type="checkbox" id="chk-rsi" /> Enable RSI Filter</label>
           </div>
           <div class="filter-row">
             <select id="tf-rsi">
@@ -617,7 +617,7 @@
         <fieldset class="filter-group">
           <legend>Dynamic Trend Filter (Rising MA)</legend>
           <div class="filter-row">
-            <label class="chk-label"><input type="checkbox" id="chk-rising" checked /> Enable Rising MA Filter</label>
+            <label class="chk-label"><input type="checkbox" id="chk-rising" /> Enable Rising MA Filter</label>
           </div>
           <div class="filter-row">
             <select id="type-rising">
@@ -643,7 +643,7 @@
             <span class="field-label">days</span>
           </div>
           <div class="rising-formula" id="rising-formula-text">
-            22d × 6b/d → K=131 (131/720 bars) • EMA_now &gt; EMA_131b_ago
+            22d × 6b/d → K=131 (181/720 bars) • EMA_now &gt; EMA_131b_ago
           </div>
           <div class="rising-preview" id="rising-preview-box">
             EMA(50) 22d (131b) @ 4hr:
@@ -655,7 +655,7 @@
         <fieldset class="filter-group">
           <legend>VWAP Filter (Resets 7pm CT)</legend>
           <div class="filter-row">
-            <label class="chk-label"><input type="checkbox" id="chk-vwap" checked /> Enable Session VWAP Filter</label>
+            <label class="chk-label"><input type="checkbox" id="chk-vwap" /> Enable Session VWAP Filter</label>
           </div>
           <div class="filter-row">
             <span class="field-label">Price vs. VWAP:</span>
@@ -670,12 +670,12 @@
         <fieldset class="filter-group">
           <legend>Liquidity Constraints</legend>
           <div class="filter-row">
-            <label class="chk-label"><input type="checkbox" id="chk-vol24" checked /> 24H Vol</label>
+            <label class="chk-label"><input type="checkbox" id="chk-vol24" /> 24H Vol</label>
             <input type="number" class="num-md" id="val-vol24" step="0.25" min="0" max="1000" value="0.00" />
             <span class="field-label">M$</span>
           </div>
           <div class="filter-row">
-            <label class="chk-label"><input type="checkbox" id="chk-vol8" checked /> 8H Vol</label>
+            <label class="chk-label"><input type="checkbox" id="chk-vol8" /> 8H Vol</label>
             <input type="number" class="num-md" id="val-vol8" step="0.25" min="0" max="1000" value="0.50" />
             <span class="field-label">M$</span>
           </div>
@@ -1033,7 +1033,7 @@
       document.getElementById("lbl-green-pct").textContent = `${Math.round(cfg.minGreenBodyPct)}%`;
       const totalBarsApprox = cfg.bpd * 120;
       document.getElementById("rising-formula-text").textContent =
-        `${cfg.roundedDays}d × ${cfg.bpd}b/d → K=${cfg.kLookback} (${cfg.kLookback}/${totalBarsApprox} bars) • ${cfg.typeRising}_now > ${cfg.typeRising}_${cfg.kLookback}b_ago`;
+        `${cfg.roundedDays}d × ${cfg.bpd}b/d → K=${cfg.kLookback} (181/${totalBarsApprox} bars) • ${cfg.typeRising}_now > ${cfg.typeRising}_${cfg.kLookback}b_ago`;
 
       const risingHits = evaluated
         .map(r => ({ pair: r.pair, res: evaluateRisingMA(r, cfg) }))
@@ -1173,12 +1173,12 @@
       document.getElementById("type-ma1").value = "EMA";
       document.getElementById("tf-ma1").value = "4hr";
 
-      document.getElementById("chk-ma2").checked = true;
+      document.getElementById("chk-ma2").checked = false;
       document.getElementById("per-ma2").value = "50";
       document.getElementById("type-ma2").value = "EMA";
       document.getElementById("tf-ma2").value = "4hr";
 
-      document.getElementById("chk-rsi").checked = true;
+      document.getElementById("chk-rsi").checked = false;
       document.getElementById("tf-rsi").value = "1min";
       document.getElementById("per-rsi").value = "2";
       document.getElementById("lb-rsi").value = "10";
@@ -1201,18 +1201,18 @@
       document.getElementById("tf-green").value = "4hr";
       document.getElementById("val-green-pct").value = "0";
 
-      document.getElementById("chk-rising").checked = true;
+      document.getElementById("chk-rising").checked = false;
       document.getElementById("type-rising").value = "EMA";
       document.getElementById("per-rising").value = "50";
       document.getElementById("tf-rising").value = "4hr";
       document.getElementById("days-rising").value = "21.67";
 
-      document.getElementById("chk-vwap").checked = true;
+      document.getElementById("chk-vwap").checked = false;
       document.getElementById("op-vwap").value = ">";
 
-      document.getElementById("chk-vol24").checked = true;
+      document.getElementById("chk-vol24").checked = false;
       document.getElementById("val-vol24").value = "0.00";
-      document.getElementById("chk-vol8").checked = true;
+      document.getElementById("chk-vol8").checked = false;
       document.getElementById("val-vol8").value = "0.50";
 
       renderAll();
