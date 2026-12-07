@@ -439,6 +439,7 @@
                 <th data-col="rel_vol_pct">Rel Vol % (30d)</th>
                 <th data-col="vol_delta_1h_pct">1H Vol Δ%</th>
                 <th data-col="delta_24h_pct">24H Vol Δ%</th>
+                <th data-col="vol_delta_4h_pct">4H Vol Δ%</th>
                 <th data-col="perf_today_pct">Perf Today %</th>
               </tr>
             </thead>
@@ -728,23 +729,34 @@
       return `${prefix}${n.toFixed(decimals)}%`;
     }
 
-    function compute1HVolDeltaPct(r) {
-      if (r.vol_delta_1h_pct !== null && r.vol_delta_1h_pct !== undefined && !Number.isNaN(Number(r.vol_delta_1h_pct))) {
-        return Number(r.vol_delta_1h_pct);
-      }
-      const ohlc1h = (r.ohlc || {})["1hr"] || [];
-      if (Array.isArray(ohlc1h) && ohlc1h.length >= 2) {
-        const prevCandle = ohlc1h[ohlc1h.length - 2];
-        const currCandle = ohlc1h[ohlc1h.length - 1];
-        if (prevCandle.length >= 6 && currCandle.length >= 6) {
+    function computeVolDeltaByTfPct(r, tf) {
+      const candles = (r.ohlc || {})[tf] || [];
+      if (Array.isArray(candles) && candles.length >= 2) {
+        const prevCandle = candles[candles.length - 2];
+        const currCandle = candles[candles.length - 1];
+        if (Array.isArray(prevCandle) && Array.isArray(currCandle) && prevCandle.length >= 6 && currCandle.length >= 6) {
           const prevVol = Number(prevCandle[5]);
           const currVol = Number(currCandle[5]);
-          if (prevVol > 0 && currVol >= 0) {
+          if (Number.isFinite(prevVol) && Number.isFinite(currVol) && prevVol > 0 && currVol >= 0) {
             return ((currVol - prevVol) / prevVol) * 100.0;
           }
         }
       }
       return null;
+    }
+
+    function compute1HVolDeltaPct(r) {
+      if (r.vol_delta_1h_pct !== null && r.vol_delta_1h_pct !== undefined && !Number.isNaN(Number(r.vol_delta_1h_pct))) {
+        return Number(r.vol_delta_1h_pct);
+      }
+      return computeVolDeltaByTfPct(r, "1hr");
+    }
+
+    function compute4HVolDeltaPct(r) {
+      if (r.vol_delta_4h_pct !== null && r.vol_delta_4h_pct !== undefined && !Number.isNaN(Number(r.vol_delta_4h_pct))) {
+        return Number(r.vol_delta_4h_pct);
+      }
+      return computeVolDeltaByTfPct(r, "4hr");
     }
 
     function computePerfTodayPct(r) {
@@ -771,6 +783,7 @@
       return {
         ...r,
         vol_delta_1h_pct: compute1HVolDeltaPct(r),
+        vol_delta_4h_pct: compute4HVolDeltaPct(r),
         perf_today_pct: computePerfTodayPct(r),
       };
     }
@@ -1143,12 +1156,13 @@
 
       const tbody = document.getElementById("screener-tbody");
       if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:14px;">No matching pairs for this view/filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:14px;">No matching pairs for this view/filter.</td></tr>`;
       } else {
         tbody.innerHTML = list.map(r => {
           const surge = Number(r.rel_vol_pct) > 500;
           const v1h = r.vol_delta_1h_pct !== null && r.vol_delta_1h_pct !== undefined ? Number(r.vol_delta_1h_pct) : null;
           const d24 = r.delta_24h_pct !== null && r.delta_24h_pct !== undefined ? Number(r.delta_24h_pct) : null;
+          const v4h = r.vol_delta_4h_pct !== null && r.vol_delta_4h_pct !== undefined ? Number(r.vol_delta_4h_pct) : null;
           const perfToday = r.perf_today_pct !== null && r.perf_today_pct !== undefined ? Number(r.perf_today_pct) : null;
 
           return `
@@ -1159,6 +1173,7 @@
               <td class="${surge ? "pos bold" : ""}">${Number(r.rel_vol_pct ?? 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}%</td>
               <td class="${v1h !== null && v1h > 0 ? "pos" : v1h !== null && v1h < 0 ? "neg" : ""}">${fmtPct(v1h, 1, true)}</td>
               <td class="${d24 !== null && d24 > 0 ? "pos" : d24 !== null && d24 < 0 ? "neg" : ""}">${fmtPct(d24, 1, true)}</td>
+              <td class="${v4h !== null && v4h > 0 ? "pos" : v4h !== null && v4h < 0 ? "neg" : ""}">${fmtPct(v4h, 1, true)}</td>
               <td class="${perfToday !== null && perfToday > 0 ? "pos" : perfToday !== null && perfToday < 0 ? "neg" : ""}">${fmtPct(perfToday, 2, true)}</td>
             </tr>
           `;
