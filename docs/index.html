@@ -426,7 +426,7 @@
         </div>
 
         <div class="sub-caption" id="sub-caption">
-          Avg 15m Spread % &amp; Avg 15m True Δ = cached 15m bucket means • Click any header to sort
+          Avg 15m Spread % = cached 15m snapshot mean • Rel Vol % = vs 30d avg volume • Click any header to sort
         </div>
 
         <div class="table-wrap">
@@ -435,16 +435,11 @@
               <tr>
                 <th data-col="pair">Pair</th>
                 <th data-col="avg_15m_spread_pct">Avg 15m Spread %</th>
-                <th data-col="avg_15m_atr_pct">Avg 15m ATR %</th>
-                <th data-col="rel_vol_pct">Rel Vol %</th>
-                <th data-col="vol_24h_usd">24H Vol ($)</th>
-                <th data-col="delta_24h_pct">24H Δ%</th>
-                <th data-col="delta_48h_pct">48H Δ%</th>
-                <th data-col="delta_72h_pct">72H Δ%</th>
-                <th data-col="true_delta">True Δ (0–2)</th>
-                <th data-col="avg_15m_true_delta">Avg 15m True Δ</th>
-                <th data-col="avg_trade_usd">Avg Trade ($)</th>
-                <th data-col="vwap_dist_pct">VWAP Dist %</th>
+                <th data-col="vol_24h_usd">Daily Vol ($)</th>
+                <th data-col="rel_vol_pct">Rel Vol % (30d)</th>
+                <th data-col="vol_delta_1h_pct">1H Vol Δ%</th>
+                <th data-col="delta_24h_pct">24H Vol Δ%</th>
+                <th data-col="perf_today_pct">Perf Today %</th>
               </tr>
             </thead>
             <tbody id="screener-tbody"></tbody>
@@ -462,7 +457,7 @@
         <fieldset class="filter-group">
           <legend>Trend Filters (Moving Averages)</legend>
           <div class="filter-row">
-            <label class="chk-label"><input type="checkbox" id="chk-ma1" /> MA 1 Above Threshold</label>
+            <label class="chk-label"><input type="checkbox" id="chk-ma1" checked /> MA 1 Above Threshold</label>
           </div>
           <div class="filter-row">
             <input type="number" class="num-sm" id="per-ma1" min="2" max="500" value="200" />
@@ -482,7 +477,7 @@
             </select>
           </div>
           <div class="filter-row">
-            <label class="chk-label"><input type="checkbox" id="chk-ma2" /> MA 2 Above Threshold</label>
+            <label class="chk-label"><input type="checkbox" id="chk-ma2" checked /> MA 2 Above Threshold</label>
           </div>
           <div class="filter-row">
             <input type="number" class="num-sm" id="per-ma2" min="2" max="500" value="50" />
@@ -507,7 +502,7 @@
         <fieldset class="filter-group">
           <legend>Exhaustion Filters (Wilder RSI)</legend>
           <div class="filter-row">
-            <label class="chk-label"><input type="checkbox" id="chk-rsi" /> Enable RSI Filter</label>
+            <label class="chk-label"><input type="checkbox" id="chk-rsi" checked /> Enable RSI Filter</label>
           </div>
           <div class="filter-row">
             <select id="tf-rsi">
@@ -539,7 +534,7 @@
         <fieldset class="filter-group">
           <legend>Stack Filter (MA1 &gt; MA2 &gt; ...)</legend>
           <div class="filter-row">
-            <label class="chk-label"><input type="checkbox" id="chk-stack" /> Enable MA Stack</label>
+            <label class="chk-label"><input type="checkbox" id="chk-stack" checked /> Enable MA Stack</label>
           </div>
           <div class="filter-row">
             <select id="type-stack">
@@ -573,7 +568,7 @@
         <fieldset class="filter-group">
           <legend>Volatility Filters (ATR %)</legend>
           <div class="filter-row">
-            <label class="chk-label"><input type="checkbox" id="chk-atr" /> Enable Min ATR %</label>
+            <label class="chk-label"><input type="checkbox" id="chk-atr" checked /> Enable Min ATR %</label>
           </div>
           <div class="filter-row">
             <select id="tf-atr">
@@ -597,7 +592,7 @@
         <fieldset class="filter-group">
           <legend>Closed Green Candle Body %</legend>
           <div class="filter-row">
-            <label class="chk-label"><input type="checkbox" id="chk-green" /> Most Recently Closed Candle is Green</label>
+            <label class="chk-label"><input type="checkbox" id="chk-green" checked /> Most Recently Closed Candle is Green</label>
           </div>
           <div class="filter-row">
             <span class="field-label">Timeframe:</span>
@@ -622,7 +617,7 @@
         <fieldset class="filter-group">
           <legend>Dynamic Trend Filter (Rising MA)</legend>
           <div class="filter-row">
-            <label class="chk-label"><input type="checkbox" id="chk-rising" /> Enable Rising MA Filter</label>
+            <label class="chk-label"><input type="checkbox" id="chk-rising" checked /> Enable Rising MA Filter</label>
           </div>
           <div class="filter-row">
             <select id="type-rising">
@@ -648,7 +643,7 @@
             <span class="field-label">days</span>
           </div>
           <div class="rising-formula" id="rising-formula-text">
-            22d × 6b/d → K=131 (181/720 bars) • EMA_now &gt; EMA_131b_ago
+            22d × 6b/d → K=131 (131/720 bars) • EMA_now &gt; EMA_131b_ago
           </div>
           <div class="rising-preview" id="rising-preview-box">
             EMA(50) 22d (131b) @ 4hr:
@@ -660,7 +655,7 @@
         <fieldset class="filter-group">
           <legend>VWAP Filter (Resets 7pm CT)</legend>
           <div class="filter-row">
-            <label class="chk-label"><input type="checkbox" id="chk-vwap" /> Enable Session VWAP Filter</label>
+            <label class="chk-label"><input type="checkbox" id="chk-vwap" checked /> Enable Session VWAP Filter</label>
           </div>
           <div class="filter-row">
             <span class="field-label">Price vs. VWAP:</span>
@@ -675,12 +670,12 @@
         <fieldset class="filter-group">
           <legend>Liquidity Constraints</legend>
           <div class="filter-row">
-            <label class="chk-label"><input type="checkbox" id="chk-vol24" /> 24H Vol</label>
+            <label class="chk-label"><input type="checkbox" id="chk-vol24" checked /> 24H Vol</label>
             <input type="number" class="num-md" id="val-vol24" step="0.25" min="0" max="1000" value="0.00" />
             <span class="field-label">M$</span>
           </div>
           <div class="filter-row">
-            <label class="chk-label"><input type="checkbox" id="chk-vol8" /> 8H Vol</label>
+            <label class="chk-label"><input type="checkbox" id="chk-vol8" checked /> 8H Vol</label>
             <input type="number" class="num-md" id="val-vol8" step="0.25" min="0" max="1000" value="0.50" />
             <span class="field-label">M$</span>
           </div>
@@ -733,9 +728,52 @@
       return `${prefix}${n.toFixed(decimals)}%`;
     }
 
-    function fmtNum(v, decimals = 2) {
-      if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
-      return Number(v).toFixed(decimals);
+    function compute1HVolDeltaPct(r) {
+      const ohlc1h = (r.ohlc || {})["1hr"] || [];
+      if (Array.isArray(ohlc1h) && ohlc1h.length >= 2) {
+        const prevCandle = ohlc1h[ohlc1h.length - 2];
+        const currCandle = ohlc1h[ohlc1h.length - 1];
+        const prevVol = Number(prevCandle[6] ?? prevCandle[5] ?? 0);
+        const currVol = Number(currCandle[6] ?? currCandle[5] ?? 0);
+        if (prevVol > 0 && currVol >= 0) {
+          return ((currVol - prevVol) / prevVol) * 100.0;
+        }
+      }
+      const c1h = (r.closes || {})["1hr"] || [];
+      if (Array.isArray(c1h) && c1h.length >= 2) {
+        const prevPx = Number(c1h[c1h.length - 2]);
+        const currPx = Number(c1h[c1h.length - 1]);
+        if (prevPx > 0) return ((currPx - prevPx) / prevPx) * 100.0;
+      }
+      return null;
+    }
+
+    function computePerfTodayPct(r) {
+      const dailyOhlc = (r.ohlc || {})["Daily"] || [];
+      if (Array.isArray(dailyOhlc) && dailyOhlc.length >= 1) {
+        const todayCandle = dailyOhlc[dailyOhlc.length - 1];
+        const openPx = Number(todayCandle[1]);
+        const closePx = Number(todayCandle[4]);
+        if (openPx > 0) return ((closePx - openPx) / openPx) * 100.0;
+      }
+      const dailyCloses = (r.closes || {})["Daily"] || [];
+      if (Array.isArray(dailyCloses) && dailyCloses.length >= 2) {
+        const prevClose = Number(dailyCloses[dailyCloses.length - 2]);
+        const currClose = Number(dailyCloses[dailyCloses.length - 1]);
+        if (prevClose > 0) return ((currClose - prevClose) / prevClose) * 100.0;
+      }
+      if (r.delta_24h_pct !== null && r.delta_24h_pct !== undefined) {
+        return Number(r.delta_24h_pct);
+      }
+      return null;
+    }
+
+    function enrichRow(r) {
+      return {
+        ...r,
+        vol_delta_1h_pct: compute1HVolDeltaPct(r),
+        perf_today_pct: computePerfTodayPct(r),
+      };
     }
 
     function calcMASeries(closes, period, maType) {
@@ -1037,7 +1075,8 @@
       const q = document.getElementById("search-input").value.trim().toLowerCase();
       const cfg = getScanConfig();
 
-      const evaluated = allRows.map(r => {
+      const evaluated = allRows.map(raw => {
+        const r = enrichRow(raw);
         const res = evaluateRowCustom(r, cfg);
         return { ...r, _passed: res.passed, _failures: res.failures };
       });
@@ -1105,31 +1144,23 @@
 
       const tbody = document.getElementById("screener-tbody");
       if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; padding:14px;">No matching pairs for this view/filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:14px;">No matching pairs for this view/filter.</td></tr>`;
       } else {
         tbody.innerHTML = list.map(r => {
           const surge = Number(r.rel_vol_pct) > 500;
-          const d24 = Number(r.delta_24h_pct ?? 0);
-          const d48 = Number(r.delta_48h_pct ?? 0);
-          const d72 = Number(r.delta_72h_pct ?? 0);
-          const td = r.true_delta !== null && r.true_delta !== undefined ? Number(r.true_delta) : null;
-          const avgTd = r.avg_15m_true_delta !== null && r.avg_15m_true_delta !== undefined ? Number(r.avg_15m_true_delta) : null;
-          const vw = Number(r.vwap_dist_pct ?? 0);
+          const v1h = r.vol_delta_1h_pct !== null && r.vol_delta_1h_pct !== undefined ? Number(r.vol_delta_1h_pct) : null;
+          const d24 = r.delta_24h_pct !== null && r.delta_24h_pct !== undefined ? Number(r.delta_24h_pct) : null;
+          const perfToday = r.perf_today_pct !== null && r.perf_today_pct !== undefined ? Number(r.perf_today_pct) : null;
 
           return `
             <tr class="${surge ? "rvol-surge" : ""}">
               <td>${r.pair}${surge ? " ⚡" : ""}</td>
               <td>${fmtPct(r.avg_15m_spread_pct, 3, false)}</td>
-              <td>${fmtPct(r.avg_15m_atr_pct, 3, false)}</td>
-              <td class="${surge ? "pos bold" : ""}">${Number(r.rel_vol_pct ?? 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}%</td>
               <td>${fmtUsd(r.vol_24h_usd)}</td>
-              <td class="${d24 > 0 ? "pos" : d24 < 0 ? "neg" : ""}">${fmtPct(d24, 1, true)}</td>
-              <td class="${d48 > 0 ? "pos" : d48 < 0 ? "neg" : ""}">${fmtPct(d48, 1, true)}</td>
-              <td class="${d72 > 0 ? "pos" : d72 < 0 ? "neg" : ""}">${fmtPct(d72, 1, true)}</td>
-              <td class="${td !== null && td > 1.05 ? "pos bold" : td !== null && td < 0.95 ? "neg bold" : ""}">${td !== null ? fmtNum(td, 2) : "—"}</td>
-              <td class="${avgTd !== null && avgTd > 1.05 ? "pos bold" : avgTd !== null && avgTd < 0.95 ? "neg bold" : ""}">${avgTd !== null ? fmtNum(avgTd, 2) : "—"}</td>
-              <td>${fmtUsd(r.avg_trade_usd)}</td>
-              <td class="${vw > 0 ? "pos" : vw < 0 ? "neg" : ""}">${fmtPct(vw, 2, true)}</td>
+              <td class="${surge ? "pos bold" : ""}">${Number(r.rel_vol_pct ?? 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}%</td>
+              <td class="${v1h !== null && v1h > 0 ? "pos" : v1h !== null && v1h < 0 ? "neg" : ""}">${fmtPct(v1h, 1, true)}</td>
+              <td class="${d24 !== null && d24 > 0 ? "pos" : d24 !== null && d24 < 0 ? "neg" : ""}">${fmtPct(d24, 1, true)}</td>
+              <td class="${perfToday !== null && perfToday > 0 ? "pos" : perfToday !== null && perfToday < 0 ? "neg" : ""}">${fmtPct(perfToday, 2, true)}</td>
             </tr>
           `;
         }).join("");
@@ -1137,51 +1168,51 @@
     }
 
     function resetFiltersToDefaults() {
-      document.getElementById("chk-ma1").checked = false;
+      document.getElementById("chk-ma1").checked = true;
       document.getElementById("per-ma1").value = "200";
       document.getElementById("type-ma1").value = "EMA";
       document.getElementById("tf-ma1").value = "4hr";
 
-      document.getElementById("chk-ma2").checked = false;
+      document.getElementById("chk-ma2").checked = true;
       document.getElementById("per-ma2").value = "50";
       document.getElementById("type-ma2").value = "EMA";
       document.getElementById("tf-ma2").value = "4hr";
 
-      document.getElementById("chk-rsi").checked = false;
+      document.getElementById("chk-rsi").checked = true;
       document.getElementById("tf-rsi").value = "1min";
       document.getElementById("per-rsi").value = "2";
       document.getElementById("lb-rsi").value = "10";
       document.getElementById("op-rsi").value = "<";
       document.getElementById("val-rsi").value = "89.00";
 
-      document.getElementById("chk-stack").checked = false;
+      document.getElementById("chk-stack").checked = true;
       document.getElementById("type-stack").value = "SMA";
       document.getElementById("tf-stack").value = "4hr";
       document.getElementById("n-stack").value = "2";
       document.getElementById("per-stack-1").value = "20";
       document.getElementById("per-stack-2").value = "50";
 
-      document.getElementById("chk-atr").checked = false;
+      document.getElementById("chk-atr").checked = true;
       document.getElementById("tf-atr").value = "15min";
       document.getElementById("per-atr").value = "14";
       document.getElementById("val-atr").value = "0.50";
 
-      document.getElementById("chk-green").checked = false;
+      document.getElementById("chk-green").checked = true;
       document.getElementById("tf-green").value = "4hr";
       document.getElementById("val-green-pct").value = "0";
 
-      document.getElementById("chk-rising").checked = false;
+      document.getElementById("chk-rising").checked = true;
       document.getElementById("type-rising").value = "EMA";
       document.getElementById("per-rising").value = "50";
       document.getElementById("tf-rising").value = "4hr";
       document.getElementById("days-rising").value = "21.67";
 
-      document.getElementById("chk-vwap").checked = false;
+      document.getElementById("chk-vwap").checked = true;
       document.getElementById("op-vwap").value = ">";
 
-      document.getElementById("chk-vol24").checked = false;
+      document.getElementById("chk-vol24").checked = true;
       document.getElementById("val-vol24").value = "0.00";
-      document.getElementById("chk-vol8").checked = false;
+      document.getElementById("chk-vol8").checked = true;
       document.getElementById("val-vol8").value = "0.50";
 
       renderAll();
