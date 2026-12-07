@@ -1,0 +1,79 @@
+{
+  "generated_at_utc": "2026-12-07 21:15:00 UTC",
+  "candle_15m_utc": "21:00:00 UTC",
+  "snapshot_ts": 1796677200,
+  "snapshot_buckets": 1,
+  "pair_count": 2,
+  "rows": [
+    {
+      "pair": "BTC/USD",
+      "kraken_pair": "XXBTZUSD",
+      "avg_15m_spread_pct": 0.004,
+      "avg_15m_atr_pct": 0.245,
+      "rel_vol_pct": 612.0,
+      "vol_24h_usd": 418500000.0,
+      "vol_8h_usd": 152400000.0,
+      "delta_24h_pct": 28.4,
+      "delta_48h_pct": 19.2,
+      "delta_72h_pct": 14.1,
+      "true_delta": 1.24,
+      "avg_15m_true_delta": 1.18,
+      "avg_trade_usd": 1420.0,
+      "vwap_dist_pct": 0.85,
+      "combined_tradability": 0.94,
+      "price_1m": 98420.0,
+      "session_vwap": 97590.0,
+      "weekly_sma_delta_pct": 3.45,
+      "trend_growth_pct": 1.12,
+      "custom_scan_passed": true,
+      "custom_scan_failures": [],
+      "closes": {
+        "1min": [98200.0, 98210.0, 98225.0],
+        "15min": [97500.0, 97520.0, 97540.0],
+        "1hr": [96000.0, 96050.0, 96100.0]
+      },
+      "ohlc": {},
+      "atr_pct_by_tf": {
+        "5min": 0.14,
+        "15min": 0.245,
+        "1hr": 0.58
+      }
+    },
+    {
+      "pair": "SOL/USD",
+      "kraken_pair": "SOLUSD",
+      "avg_15m_spread_pct": 0.015,
+      "avg_15m_atr_pct": 0.618,
+      "rel_vol_pct": 475.0,
+      "vol_24h_usd": 88400000.0,
+      "vol_8h_usd": 29100000.0,
+      "delta_24h_pct": -6.3,
+      "delta_48h_pct": 4.9,
+      "delta_72h_pct": 8.2,
+      "true_delta": 0.88,
+      "avg_15m_true_delta": 0.94,
+      "avg_trade_usd": 540.0,
+      "vwap_dist_pct": -0.34,
+      "combined_tradability": 0.81,
+      "price_1m": 218.4,
+      "session_vwap": 219.15,
+      "weekly_sma_delta_pct": 1.42,
+      "trend_growth_pct": -0.25,
+      "custom_scan_passed": false,
+      "custom_scan_failures": [
+        "RSI min: 44.2 >= 41.0 on 1min (lookback 10)"
+      ],
+      "closes": {
+        "1min": [219.0, 218.8, 218.4],
+        "15min": [217.5, 217.9, 218.4],
+        "1hr": [214.0, 216.2, 218.4]
+      },
+      "ohlc": {},
+      "atr_pct_by_tf": {
+        "5min": 0.35,
+        "15min": 0.618,
+        "1hr": 1.15
+      }
+    }
+  ]
+}
