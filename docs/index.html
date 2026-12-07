@@ -477,7 +477,7 @@
             </select>
           </div>
           <div class="filter-row">
-            <label class="chk-label"><input type="checkbox" id="chk-ma2" /> MA 2 Above Threshold</label>
+            <label class="chk-label"><input type="checkbox" id="chk-ma2" checked /> MA 2 Above Threshold</label>
           </div>
           <div class="filter-row">
             <input type="number" class="num-sm" id="per-ma2" min="2" max="500" value="50" />
@@ -491,8 +491,8 @@
               <option value="5min">5min</option>
               <option value="15min">15min</option>
               <option value="30min">30min</option>
-              <option value="1hr">1hr</option>
-              <option value="4hr" selected>4hr</option>
+              <option value="1hr" selected>1hr</option>
+              <option value="4hr">4hr</option>
               <option value="Daily">Daily</option>
             </select>
           </div>
@@ -729,21 +729,20 @@
     }
 
     function compute1HVolDeltaPct(r) {
+      if (r.vol_delta_1h_pct !== null && r.vol_delta_1h_pct !== undefined && !Number.isNaN(Number(r.vol_delta_1h_pct))) {
+        return Number(r.vol_delta_1h_pct);
+      }
       const ohlc1h = (r.ohlc || {})["1hr"] || [];
       if (Array.isArray(ohlc1h) && ohlc1h.length >= 2) {
         const prevCandle = ohlc1h[ohlc1h.length - 2];
         const currCandle = ohlc1h[ohlc1h.length - 1];
-        const prevVol = Number(prevCandle[6] ?? prevCandle[5] ?? 0);
-        const currVol = Number(currCandle[6] ?? currCandle[5] ?? 0);
-        if (prevVol > 0 && currVol >= 0) {
-          return ((currVol - prevVol) / prevVol) * 100.0;
+        if (prevCandle.length >= 6 && currCandle.length >= 6) {
+          const prevVol = Number(prevCandle[5]);
+          const currVol = Number(currCandle[5]);
+          if (prevVol > 0 && currVol >= 0) {
+            return ((currVol - prevVol) / prevVol) * 100.0;
+          }
         }
-      }
-      const c1h = (r.closes || {})["1hr"] || [];
-      if (Array.isArray(c1h) && c1h.length >= 2) {
-        const prevPx = Number(c1h[c1h.length - 2]);
-        const currPx = Number(c1h[c1h.length - 1]);
-        if (prevPx > 0) return ((currPx - prevPx) / prevPx) * 100.0;
       }
       return null;
     }
@@ -1173,10 +1172,10 @@
       document.getElementById("type-ma1").value = "EMA";
       document.getElementById("tf-ma1").value = "4hr";
 
-      document.getElementById("chk-ma2").checked = false;
+      document.getElementById("chk-ma2").checked = true;
       document.getElementById("per-ma2").value = "50";
       document.getElementById("type-ma2").value = "EMA";
-      document.getElementById("tf-ma2").value = "4hr";
+      document.getElementById("tf-ma2").value = "1hr";
 
       document.getElementById("chk-rsi").checked = false;
       document.getElementById("tf-rsi").value = "1min";
